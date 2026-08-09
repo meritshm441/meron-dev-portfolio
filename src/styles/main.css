@@ -1,0 +1,156 @@
+@import 'tailwindcss';
+@import './tokens.css';
+
+/* Self-hosted variable fonts — no third-party request on the critical path,
+   which is worth ~2 round trips of LCP against a Google Fonts link. */
+@import '@fontsource-variable/fraunces/index.css';
+@import '@fontsource-variable/inter/index.css';
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    border-color: var(--rule);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    /* Anchor targets clear the sticky header. */
+    scroll-padding-top: 6rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: 1.7;
+    font-synthesis-weight: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    /* Fraunces axes: lower SOFT + higher WONK reads editorial, not decorative. */
+    font-variation-settings: 'SOFT' 0, 'WONK' 1;
+    font-weight: 400;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  /* Never trap keyboard users behind a decorative reveal: if JS fails or
+     ScrollTrigger never fires, focusing an element inside forces it visible. */
+  [data-reveal]:focus-within {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  ::selection {
+    background: var(--accent-wash);
+    color: var(--ink);
+  }
+}
+
+@layer components {
+  /* The only layout primitive. Editorial measure, generous gutters. */
+  .shell {
+    width: 100%;
+    max-width: 78rem;
+    margin-inline: auto;
+    padding-inline: var(--spacing-gutter);
+  }
+
+  .measure {
+    max-width: 64ch;
+  }
+
+  .eyebrow {
+    font-family: var(--font-sans);
+    font-size: var(--text-micro);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-weight: 500;
+    color: var(--ink-faint);
+  }
+
+  /* Underline that draws from the left on hover — used for every text link.
+     Cheap: one transform, no layout. */
+  .link-rule {
+    position: relative;
+    display: inline-block;
+    text-decoration: none;
+  }
+  .link-rule::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: -2px;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(var(--rule-scale, 0));
+    transform-origin: left;
+    transition: transform 0.4s var(--ease-editorial);
+  }
+  .link-rule:hover::after,
+  .link-rule:focus-visible::after {
+    --rule-scale: 1;
+  }
+  .link-rule[data-static]::after {
+    --rule-scale: 1;
+  }
+}
+
+@layer utilities {
+  .grain::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    pointer-events: none;
+    opacity: var(--grain-opacity);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .hyphenate {
+    hyphens: auto;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Reduced motion: the site must be complete and legible with zero animation.
+ * Reveal elements are authored hidden, so this rule is what guarantees they
+ * are visible when GSAP is never loaded.
+ * ------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  [data-reveal],
+  [data-parallax] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

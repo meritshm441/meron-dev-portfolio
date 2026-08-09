@@ -1,0 +1,145 @@
+/* ---------------------------------------------------------------------------
+ * Heather Taupe — design tokens
+ *
+ * PROPOSED RAMP. This is the single source of truth for the whole site: every
+ * colour, type step, spacing rhythm and motion constant is declared here and
+ * consumed through Tailwind utilities (`bg-paper`, `text-ink`, `font-display`,
+ * `text-display-1`, …). Replacing the palette means editing this file only.
+ *
+ * Structure:
+ *   --color-taupe-*   raw ramp (warm neutral, never used directly in markup)
+ *   --color-clay-*    the single restrained accent
+ *   semantic aliases  paper / ink / muted / rule / accent — what components use
+ * ------------------------------------------------------------------------- */
+
+@theme {
+  /* -- raw ramp ---------------------------------------------------------- */
+  --color-taupe-50: #fbf9f6;
+  --color-taupe-100: #f4f0ea;
+  --color-taupe-200: #e8e1d7;
+  --color-taupe-300: #d6ccbf;
+  --color-taupe-400: #b9ab9b;
+  --color-taupe-500: #9c8c7b;
+  --color-taupe-600: #7e6f60;
+  --color-taupe-700: #61554a;
+  --color-taupe-800: #443c34;
+  --color-taupe-900: #2a2521;
+  --color-taupe-950: #191613;
+
+  /* -- accent: one colour, used sparingly -------------------------------- */
+  --color-clay-400: #c9764f;
+  --color-clay-500: #a34e2e; /* brand accent — rules, marks, hover states */
+  --color-clay-600: #8f4225; /* accessible text-on-paper variant (6.4:1)   */
+  --color-clay-900: #3d1d10;
+
+  /* -- typography -------------------------------------------------------- */
+  --font-display: 'Fraunces Variable', 'Fraunces', ui-serif, Georgia, serif;
+  --font-sans: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', 'Cascadia Mono', monospace;
+
+  /* Editorial scale. Fluid between 380px and 1400px viewports so the rhythm
+     survives on mobile without a pile of breakpoint overrides. */
+  --text-micro: 0.75rem;
+  --text-micro--line-height: 1.4;
+  --text-micro--letter-spacing: 0.08em;
+
+  --text-small: 0.8125rem;
+  --text-small--line-height: 1.6;
+
+  --text-body: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+  --text-body--line-height: 1.7;
+
+  --text-lead: clamp(1.125rem, 1.03rem + 0.42vw, 1.375rem);
+  --text-lead--line-height: 1.6;
+
+  --text-display-3: clamp(1.5rem, 1.34rem + 0.7vw, 1.9375rem);
+  --text-display-3--line-height: 1.25;
+  --text-display-3--letter-spacing: -0.015em;
+
+  --text-display-2: clamp(2rem, 1.6rem + 1.75vw, 3.25rem);
+  --text-display-2--line-height: 1.1;
+  --text-display-2--letter-spacing: -0.02em;
+
+  --text-display-1: clamp(2.75rem, 1.9rem + 3.7vw, 5.75rem);
+  --text-display-1--line-height: 0.98;
+  --text-display-1--letter-spacing: -0.03em;
+
+  /* -- rhythm ------------------------------------------------------------ */
+  --spacing-section: clamp(5rem, 3.5rem + 6vw, 9.5rem);
+  --spacing-gutter: clamp(1.25rem, 0.7rem + 2.4vw, 3rem);
+
+  /* -- motion ------------------------------------------------------------ */
+  --ease-editorial: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 0.6, 1);
+
+  /* Grain overlay strength — the only "texture" in the system. */
+  --grain-opacity: 0.035;
+}
+
+/* ---------------------------------------------------------------------------
+ * Semantic layer. Components reference these, not the ramp, so light/dark and
+ * any future palette swap resolve in one place.
+ * ------------------------------------------------------------------------- */
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-raised: var(--paper-raised);
+  --color-paper-sunken: var(--paper-sunken);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-faint: var(--ink-faint);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-wash: var(--accent-wash);
+}
+
+:root {
+  color-scheme: light;
+
+  --paper: var(--color-taupe-50);
+  --paper-raised: #ffffff;
+  --paper-sunken: var(--color-taupe-100);
+  --ink: var(--color-taupe-950);
+  --ink-muted: var(--color-taupe-700);
+  --ink-faint: var(--color-taupe-500);
+  --rule: color-mix(in oklab, var(--color-taupe-300) 60%, transparent);
+  --rule-strong: var(--color-taupe-300);
+  --accent: var(--color-clay-500);
+  --accent-ink: var(--color-clay-600);
+  --accent-wash: color-mix(in oklab, var(--color-clay-500) 9%, transparent);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --paper: var(--color-taupe-950);
+  --paper-raised: #201c19;
+  --paper-sunken: #131110;
+  --ink: var(--color-taupe-100);
+  --ink-muted: var(--color-taupe-400);
+  --ink-faint: var(--color-taupe-500);
+  --rule: color-mix(in oklab, var(--color-taupe-700) 70%, transparent);
+  --rule-strong: var(--color-taupe-700);
+  --accent: var(--color-clay-400);
+  --accent-ink: var(--color-clay-400);
+  --accent-wash: color-mix(in oklab, var(--color-clay-400) 14%, transparent);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+
+    --paper: var(--color-taupe-950);
+    --paper-raised: #201c19;
+    --paper-sunken: #131110;
+    --ink: var(--color-taupe-100);
+    --ink-muted: var(--color-taupe-400);
+    --ink-faint: var(--color-taupe-500);
+    --rule: color-mix(in oklab, var(--color-taupe-700) 70%, transparent);
+    --rule-strong: var(--color-taupe-700);
+    --accent: var(--color-clay-400);
+    --accent-ink: var(--color-clay-400);
+    --accent-wash: color-mix(in oklab, var(--color-clay-400) 14%, transparent);
+  }
+}

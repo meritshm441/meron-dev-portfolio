@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Meron Teshome — Senior Frontend Engineer &amp; Frontend Team Lead</title>
+    <meta
+      name="description"
+      content="Senior Frontend Engineer and Frontend Team Lead building geospatial and AI-assisted interfaces for a Netherlands-headquartered product team, from Addis Ababa."
+    />
+    <meta name="author" content="Meron Teshome" />
+    <link rel="canonical" href="https://meronteshome.dev/" />
+
+    <!-- Theme applied before first paint: without this the dark-mode user gets
+         a flash of the light palette while the app bundle parses. -->
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('ht:theme')
+          if (stored === 'light' || stored === 'dark') {
+            document.documentElement.setAttribute('data-theme', stored)
+          }
+        } catch (e) {}
+      })()
+    </script>
+
+    <meta name="theme-color" content="#fbf9f6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#191613" media="(prefers-color-scheme: dark)" />
+
+    <meta property="og:type" content="profile" />
+    <meta property="og:site_name" content="Meron Teshome" />
+    <meta
+      property="og:title"
+      content="Meron Teshome — Senior Frontend Engineer &amp; Frontend Team Lead"
+    />
+    <meta
+      property="og:description"
+      content="Geospatial and AI-assisted interfaces, design system architecture, and applied research on architectural entropy."
+    />
+    <meta property="og:url" content="https://meronteshome.dev/" />
+    <meta property="og:image" content="https://meronteshome.dev/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Meron Teshome — Senior Frontend Engineer and Frontend Team Lead" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Meron Teshome — Senior Frontend Engineer &amp; Frontend Team Lead"
+    />
+    <meta
+      name="twitter:description"
+      content="Geospatial and AI-assisted interfaces, design system architecture, and applied research on architectural entropy."
+    />
+    <meta name="twitter:image" content="https://meronteshome.dev/og.png" />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <!-- api.github.com is hit on first scroll to the repos section; warming the
+         connection early removes DNS + TLS from that request's critical path. -->
+    <link rel="preconnect" href="https://api.github.com" crossorigin />
+  </head>
+  <body>
+    <div id="app"></div>
+    <noscript>
+      <div style="padding: 3rem 1.5rem; font-family: system-ui, sans-serif; max-width: 40rem">
+        <h1>Meron Teshome</h1>
+        <p>Senior Frontend Engineer &amp; Frontend Team Lead — Addis Ababa, working with a Netherlands-headquartered product organisation.</p>
+        <p>This site needs JavaScript for the case studies and the live GitHub feed. Direct contact: <a href="mailto:meron.teshome@nedamcoacademy.org">meron.teshome@nedamcoacademy.org</a>.</p>
+      </div>
+    </noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

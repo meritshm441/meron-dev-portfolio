@@ -1,0 +1,9 @@
+{
+  "name": "Meron Teshome — Senior Frontend Engineer",
+  "short_name": "Meron Teshome",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fbf9f6",
+  "theme_color": "#fbf9f6",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
