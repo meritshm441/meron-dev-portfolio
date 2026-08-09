@@ -1,196 +1,226 @@
 import type { CaseStudy } from '@/types'
 
 /* ---------------------------------------------------------------------------
- * Selected work. Format is fixed: Problem → Approach → Architecture → Outcome.
- *
- * `links.live` / `links.repo` are null where the work is client-owned; the UI
- * renders `privateNote` instead of a dead link. Fill in the ones you can share.
+ * Selected work. Every claim traces to the CV; nothing is embellished past it.
+ * Format is fixed: Problem → Approach → Architecture → Outcome.
  * ------------------------------------------------------------------------- */
 
 export const projects: CaseStudy[] = [
   {
     slug: 'ccw-digital-twin',
     title: 'CCW Digital Twin Platform',
-    context: 'Product engineering · Netherlands-HQ organisation',
-    year: '2024 — present',
+    context: 'Nedamco Africa · V2 architecture · frontend lead',
+    year: 'Mar 2025 — present',
     positioning:
-      'A geospatial digital twin where map state, identity and an AI co-pilot share one coherent client architecture instead of three competing ones.',
-    role: 'Frontend lead — owned the client architecture, map rendering layer and auth integration end to end.',
+      'Led the V2 migration of a legacy enterprise platform into modular Vue 3 — then designed the authorization model and geospatial API it depended on, because neither existed yet.',
+    role: 'Frontend Team Lead — owned the V2 frontend architecture, the design system and the AI chat interface, and independently designed the Django/DRF authorization layer and geospatial data API.',
     problem:
-      'The platform had to put a live digital twin of physical infrastructure in front of operational users: thousands of geospatial features on a map, filtered and cross-referenced in real time, behind enterprise identity, with an AI co-pilot answering questions about whatever the user is currently looking at. Each of those three demands pulls the client in a different direction. Map interaction wants imperative, frame-rate-sensitive control. Enterprise identity wants token lifecycles and silent renewal. A co-pilot wants a serialisable description of application state it can reason over. Built naively they produce three parallel state models that disagree — and the disagreement surfaces as a map showing one thing while the assistant claims another.',
+      'A proprietary enterprise digital twin had accumulated into a monolithic legacy codebase that could not carry what the product now needed: a Mapbox-driven map over real geospatial data, multi-tenant access scoped to physical location, and an AI assistant on top. The frontend was the visible problem, but it was not the whole one. There was no location-scoped authorization model to render against and no geospatial API to render from — so any frontend architecture would have been guessing at both. Rewriting the client while those layers stayed ambiguous would have produced a cleaner codebase built on the same unresolved questions.',
     approach: [
-      'Made view state the single serialisable source of truth. Viewport, active filters, selection and layer visibility live in one typed store; the map is a subscriber that reconciles against it, never an owner of it. That one decision is what makes the co-pilot possible — the assistant is handed the same state object the UI renders from, so it cannot describe a view that does not exist.',
-      'Kept Mapbox GL JS outside Vue’s reactivity entirely. The GL instance and its sources are held in non-reactive refs behind a composable facade; Vue drives it through explicit diffs. Proxying a GL map costs frames on every pan, and the bug it produces is a stutter nobody can attribute.',
-      'Pushed geospatial filtering to whichever side owns the cost. Attribute filtering that the client already has data for resolves locally against the loaded source; anything requiring an unloaded extent or a spatial join goes to the geospatial API. Users get instant response on the common path without the client pretending to be a spatial database.',
-      'Owned the Azure AD integration as a boundary, not a bolt-on. One acquisition layer handles interactive login, silent renewal and per-audience tokens; the map API client and the Microsoft Graph client each request their own scope through it. No component ever touches a token.',
-      'Treated the co-pilot as a constrained tool-caller over the state contract, not a free-form chat pane. It reads the same typed view state and invokes a small set of intent handlers the client exposes — so its answers stay consistent with the rendered map by construction.',
+      'Migrated the monolith to modular Vue 3 with TypeScript rather than rewriting it. Modernisation that stops shipping loses the argument internally; the V2 architecture was introduced as a structure the legacy code could be moved into incrementally.',
+      'Designed the location-scoped authorization layer for the Django/DRF backend from scratch: Azure AD security groups mapped to tenants, a default-deny permission layer, automated group provisioning, and a Microsoft Graph fallback for group-overage tokens — with a 45-test suite, because an access model without one is an assertion rather than a guarantee.',
+      'Built the geospatial API layer that the map consumes — COG raster tiles for imagery and GeoJSON overlays for interactive features. Splitting the two matters: raster streams by tile and never needs feature identity, while overlays need per-feature interaction and are far smaller.',
+      'Decomposed 41KB monolithic Pinia stores into single-responsibility modules and extracted composables for REST access, data fetching and map initialisation. A store that size is not a state container, it is an undocumented coupling surface between every feature that touches it.',
+      'Delivered the real-time reporting layer on the same foundation — sensor filtering, multi-range time selectors, statistical histograms, dual-axis trend charts, scatter-plot regression and radial gauges — which is what proved the decomposed stores and shared composables actually held under a demanding surface.',
+      'Introduced the engineering guardrails as part of the migration, not after it: Vitest, Tailwind class sorting, pre-commit hooks, and environment-variable-driven configuration.',
     ],
     architecture: {
       summary:
-        'A Vue 3 client with one authoritative view-state store; Mapbox GL sits behind a reconciling facade, the AI co-pilot reads the same state contract, and every outbound call passes through a single Azure AD token layer to a Django/DRF geospatial backend.',
+        'Modular Vue 3 client with single-responsibility Pinia stores over shared composables; Azure MSAL v3 acquires tokens for a default-deny, location-scoped permission layer in Django/DRF, which serves COG raster tiles and GeoJSON overlays from PostgreSQL/PostGIS to Mapbox GL.',
       nodes: [
-        { id: 'ui', label: 'Vue 3 Client', detail: 'Composition API · TS', tier: 'client' },
-        { id: 'state', label: 'View-State Store', detail: 'viewport · filters · selection', tier: 'client' },
-        { id: 'map', label: 'Map Facade', detail: 'Mapbox GL JS, non-reactive', tier: 'client' },
-        { id: 'copilot', label: 'AI Co-pilot', detail: 'tool-calling over state contract', tier: 'client' },
-        { id: 'auth', label: 'Token Layer', detail: 'Azure AD · per-audience scopes', tier: 'edge' },
-        { id: 'api', label: 'Django / DRF', detail: 'geospatial API', tier: 'service' },
-        { id: 'geo', label: 'Spatial Store', detail: 'features · tiles', tier: 'data' },
-        { id: 'graph', label: 'Microsoft Graph', detail: 'org & user context', tier: 'external' },
+        { id: 'ui', label: 'Vue 3 Client', detail: 'TypeScript · modular V2', tier: 'client' },
+        { id: 'stores', label: 'Pinia Stores', detail: 'single-responsibility modules', tier: 'client' },
+        { id: 'comp', label: 'Shared Composables', detail: 'REST · fetching · map init', tier: 'client' },
+        { id: 'map', label: 'Mapbox GL', detail: 'raster tiles + vector overlays', tier: 'client' },
+        { id: 'ds', label: 'Design System', detail: 'Tailwind v4 tokens · headless', tier: 'client' },
+        { id: 'chat', label: 'AI Chat Interface', detail: 'multi-agent, streaming', tier: 'client' },
+        { id: 'msal', label: 'Azure MSAL v3', detail: 'token acquisition', tier: 'edge' },
+        { id: 'authz', label: 'Default-Deny Authz', detail: 'security group → tenant', tier: 'edge' },
+        { id: 'drf', label: 'Django / DRF', detail: 'platform API', tier: 'service' },
+        { id: 'geo', label: 'Geospatial API', detail: 'COG tiles · GeoJSON', tier: 'service' },
+        { id: 'pg', label: 'PostgreSQL / PostGIS', detail: 'spatial data', tier: 'data' },
+        { id: 'aad', label: 'Azure AD', detail: 'identity · security groups', tier: 'external' },
+        { id: 'graph', label: 'Microsoft Graph', detail: 'group-overage fallback', tier: 'external' },
       ],
       edges: [
-        { from: 'ui', to: 'state', label: 'reads / dispatches' },
-        { from: 'state', to: 'map', label: 'diffs' },
-        { from: 'state', to: 'copilot', label: 'serialised context' },
-        { from: 'copilot', to: 'ui', label: 'intent handlers' },
-        { from: 'ui', to: 'auth' },
-        { from: 'auth', to: 'api', label: 'bearer' },
-        { from: 'auth', to: 'graph', label: 'bearer' },
-        { from: 'api', to: 'geo' },
+        { from: 'ui', to: 'stores' },
+        { from: 'stores', to: 'comp' },
+        { from: 'comp', to: 'map' },
+        { from: 'ds', to: 'ui', label: 'tokens' },
+        { from: 'chat', to: 'ui' },
+        { from: 'ui', to: 'msal' },
+        { from: 'msal', to: 'aad', label: 'auth' },
+        { from: 'msal', to: 'authz', label: 'bearer' },
+        { from: 'authz', to: 'graph', label: 'overage lookup' },
+        { from: 'authz', to: 'drf', label: 'scoped request' },
+        { from: 'drf', to: 'geo' },
+        { from: 'geo', to: 'pg' },
       ],
       decisions: [
         {
-          decision: 'Mapbox GL held outside Vue reactivity, driven by explicit diffs.',
+          decision: 'Default-deny permissions keyed to Azure AD security groups mapped to tenants.',
           rationale:
-            'A GL map mutates internal structures on every frame. Wrapping it in a reactive proxy means the framework observes work it can do nothing useful about, and pan/zoom cost climbs with feature count.',
+            'Access scoped by physical location has no safe fallback. Denying unless a mapping exists means a provisioning gap shows up as a support request, never as someone seeing another tenant’s site.',
           tradeoff:
-            'Synchronising store state to the map becomes manual and must be written and tested deliberately. Bought with a facade whose reconcile path is the only place that translation exists.',
+            'Every new capability needs an explicit grant and a provisioning path, so onboarding is slower by design. Automated group provisioning is what makes that cost bearable.',
         },
         {
-          decision: 'One serialisable view-state contract shared by the UI and the co-pilot.',
+          decision: 'Microsoft Graph fallback for group-overage tokens.',
           rationale:
-            'An assistant that infers context from a separate channel will eventually describe a state the user is not looking at. Sharing the contract makes that class of bug unrepresentable.',
+            'Azure AD stops embedding group claims in the token past its limit and sets an overage indicator instead. Without the fallback, the users in the most groups — the most senior ones — silently lose access.',
           tradeoff:
-            'View state has to stay strictly serialisable — no live object handles in the store — which constrains what may be cached there and pushes derived data into computed selectors.',
+            'Adds a Graph round trip on exactly the accounts with the most groups. Contained because it only triggers on the overage indicator, not on every request.',
         },
         {
-          decision: 'Hybrid filtering: local where data is resident, server-side where it is not.',
+          decision: '41KB stores decomposed into single-responsibility modules behind composables.',
           rationale:
-            'Round-tripping a filter the client can already answer wastes the latency budget on the most frequent interaction in the product.',
+            'A store that large couples every feature that touches it, and the coupling is invisible until two people change it in one sprint. Splitting it makes the dependencies explicit enough to argue about.',
           tradeoff:
-            'Two filter implementations must agree. Kept honest by expressing filters as one declarative predicate type compiled to either a GL filter expression or an API query.',
+            'More modules and more deliberate wiring than one convenient global. Cross-cutting reads now have to be composed rather than reached for.',
+        },
+        {
+          decision: 'COG raster tiles and GeoJSON overlays served as separate paths.',
+          rationale:
+            'Imagery and interactive features have opposite characteristics — one is large, static and streamable by tile; the other is small and needs per-feature identity. One delivery format would compromise both.',
+          tradeoff:
+            'Two paths to build, cache and monitor rather than one endpoint.',
         },
       ],
     },
     outcome: [
-      'Map interaction stays responsive at production feature volumes, because the expensive path — GL rendering — was never put behind the reactivity system in the first place.',
-      'The co-pilot cannot contradict the map. Every answer is derived from the exact state object the view rendered from, which removed a whole category of trust-eroding bug before it could ship.',
-      'Auth stopped being a recurring cost. New API surfaces get a scope and a client; token lifecycle, renewal and failure handling were solved once at the boundary.',
-      'The state contract became the team’s shared vocabulary — feature work is now scoped in terms of what it adds to view state, which made parallel work across the split team tractable.',
+      'The V2 architecture landed as a migration rather than a rewrite — the legacy monolith moved into a modular Vue 3 + TypeScript structure without stopping delivery.',
+      'Authorization is a designed layer, not an accumulation: security-group-to-tenant mapping, default-deny, automated provisioning and a group-overage fallback, covered by a 45-test suite.',
+      'The geospatial layer serves COG raster tiles and GeoJSON overlays to Mapbox from PostGIS — built to fit how a map actually consumes data rather than what was easiest to expose.',
+      'Guardrails took environment-related deployment errors to zero and measurably cut onboarding time for new team members.',
+      'The demanding surfaces — the reporting dashboard and the AI chat interface — were built on the decomposed stores and shared composables, which is the real test of whether that decomposition was correct.',
     ],
-    headlineMetric: { value: 'End to end', label: 'Client architecture, map layer & auth boundary owned' },
-    stack: ['Vue 3', 'TypeScript', 'Mapbox GL JS', 'Azure AD', 'Microsoft Graph', 'Django', 'DRF'],
+    headlineMetric: {
+      value: 'Auth + geospatial',
+      label: 'Two backend layers designed from scratch by the frontend lead',
+    },
+    stack: [
+      'Vue 3',
+      'TypeScript',
+      'Pinia',
+      'Tailwind CSS v4',
+      'Mapbox GL',
+      'Azure MSAL v3',
+      'Django / DRF',
+      'PostgreSQL / PostGIS',
+      'COG / GeoJSON',
+    ],
     links: {
       live: null,
       repo: null,
-      privateNote: 'Client-owned product — architecture discussed here, source not public.',
+      privateNote: 'Proprietary — private network (Nedamco Africa). Architecture discussed here, source not public.',
     },
   },
 
   {
     slug: 'multi-agent-chat',
-    title: 'Multi-Agent Chat Interface',
-    context: 'Production LLM product surface',
-    year: '2024',
+    title: 'Multi-Agent AI Chat Interface',
+    context: 'Nedamco Africa · production surface on the CCW platform',
+    year: '2025',
     positioning:
-      'A production GPT-powered interface where several agents work a single conversation and the user never loses track of who is doing what.',
-    role: 'Frontend owner — streaming architecture, agent-state model and failure behaviour.',
+      'A GPT-powered chat interface where a user switches between specialist agents mid-conversation, with streamed Markdown and maths that stays correct while it is still arriving.',
+    role: 'Engineered the interface end to end — streaming, incremental rendering, agent switching and conversation persistence.',
     problem:
-      'Single-agent chat UI is a solved shape. Multi-agent is not: several agents act on one conversation, concurrently, at different speeds, some producing tool calls whose results only make sense once another agent has finished. The naive port of a single-stream chat UI collapses under this — tokens from different agents interleave into one column, a slow agent appears frozen, and a mid-stream failure leaves a half-written message with no indication whether it is still coming. The hard problem was never rendering text; it was making concurrent, partially-failed, out-of-order work legible in real time.',
+      'The platform needed an assistant that was genuinely useful to specialists, which ruled out one general-purpose agent: the useful answers came from different specialist agents, and users needed to move between them inside a single line of enquiry rather than restarting elsewhere. Three things make that harder than a standard chat pane. Responses stream token by token, so the renderer is always handling a partial document. That document contains Markdown and mathematical notation, where a half-arrived block is not merely incomplete but syntactically wrong. And switching agents mid-conversation only helps if the conversation itself survives the switch — otherwise the user has restarted, just without saying so.',
     approach: [
-      'Modelled a message as a state machine, not a string. Every turn is explicitly queued, streaming, awaiting-tool, complete or failed. The renderer is a pure function of that state, so a stalled agent shows as stalled instead of as an empty bubble the user reads as broken.',
-      'Gave each agent its own independent stream lane with its own lifecycle. Lanes compose into the transcript at render time rather than being merged at ingest, so one agent’s slow or failed stream cannot corrupt another’s output ordering.',
-      'Decoupled token arrival from paint. Incoming chunks land in a buffer drained on an animation frame — streaming at token rate would otherwise trigger layout on every chunk and make a fast response feel worse than a slow one.',
-      'Made partial failure a first-class rendered state. A turn that dies mid-stream keeps its received content, is visibly marked incomplete, and offers retry of just that turn. Discarding partial output punishes the user for the system’s fault.',
-      'Kept tool calls visible but subordinate — collapsed by default, expandable to full arguments and results. Operators debugging agent behaviour need them; everyone else needs them out of the way.',
+      'Made the conversation the durable object and the agent a property of a turn within it. Switching specialists is then a change of who answers next, not a new session — which is the entire reason to offer switching rather than separate chats.',
+      'Rendered streamed content incrementally with partial-token safety. An unterminated code fence or a half-written maths expression is rendered as pending rather than parsed as broken syntax, so the transcript never flickers through a malformed state on its way to being correct.',
+      'Rendered mathematical notation alongside Markdown, because the specialist answers this interface exists to deliver are not plain prose and degrade badly as raw source.',
+      'Persisted conversation history as the source of truth and derived the view from it, so a reload resumes rather than restarts — the difference between a demo and a tool people keep open.',
+      'Made agent switching a runtime concern with a shared contract, so adding a specialist is registration rather than a new UI path.',
     ],
     architecture: {
       summary:
-        'Per-agent stream lanes feed a state-machine message store; a frame-batched buffer decouples token arrival from rendering, and the transcript view composes lanes into one ordered thread at paint time.',
+        'A persisted conversation store is the source of truth; streamed turns render incrementally through a Markdown and maths pipeline with partial-token safety, and a runtime agent registry decides which specialist answers next.',
       nodes: [
-        { id: 'view', label: 'Transcript View', detail: 'composes lanes', tier: 'client' },
-        { id: 'store', label: 'Turn State Machine', detail: 'queued → streaming → done/failed', tier: 'client' },
-        { id: 'buffer', label: 'Frame Buffer', detail: 'rAF-batched drain', tier: 'client' },
-        { id: 'lanes', label: 'Agent Lanes', detail: 'independent lifecycles', tier: 'client' },
-        { id: 'tools', label: 'Tool-Call Panel', detail: 'collapsed by default', tier: 'client' },
-        { id: 'gw', label: 'Streaming Gateway', detail: 'SSE fan-in', tier: 'edge' },
-        { id: 'orch', label: 'Agent Orchestrator', detail: 'GPT model calls', tier: 'service' },
+        { id: 'ui', label: 'Chat Interface', detail: 'transcript + composer', tier: 'client' },
+        { id: 'render', label: 'Incremental Renderer', detail: 'Markdown + maths, partial-safe', tier: 'client' },
+        { id: 'registry', label: 'Agent Registry', detail: 'runtime specialist switching', tier: 'client' },
+        { id: 'store', label: 'Conversation Store', detail: 'persistent history', tier: 'client' },
+        { id: 'stream', label: 'Streaming Transport', detail: 'real-time token delivery', tier: 'edge' },
+        { id: 'agents', label: 'GPT Multi-Agent Backend', detail: 'specialist agents', tier: 'service' },
       ],
       edges: [
-        { from: 'orch', to: 'gw' },
-        { from: 'gw', to: 'lanes', label: 'per-agent events' },
-        { from: 'lanes', to: 'buffer' },
-        { from: 'buffer', to: 'store', label: 'batched commit' },
-        { from: 'store', to: 'view' },
-        { from: 'store', to: 'tools' },
+        { from: 'ui', to: 'store', label: 'reads' },
+        { from: 'registry', to: 'agents', label: 'selects specialist' },
+        { from: 'agents', to: 'stream' },
+        { from: 'stream', to: 'render', label: 'tokens' },
+        { from: 'render', to: 'store', label: 'commits turn' },
+        { from: 'store', to: 'ui' },
       ],
       decisions: [
         {
-          decision: 'Turns are state machines; the view is a pure function of turn state.',
+          decision: 'One conversation, many agents — not one conversation per agent.',
           rationale:
-            'Concurrency plus partial failure produces states a boolean `isLoading` cannot express. Enumerating them means every state has a deliberate visual, including the ugly ones.',
+            'Users arrive with a question, not with a choice of specialist. Preserving the thread across a switch is what makes switching worth offering at all.',
           tradeoff:
-            'More upfront modelling and more render branches than a naive chat list. Pays for itself the first time a stream dies in production.',
+            'Turns must carry their agent identity and the transcript has to make authorship visible, which is more state than a single-agent thread needs.',
         },
         {
-          decision: 'Frame-batched token buffer instead of per-chunk reactive writes.',
+          decision: 'Partial-token-safe incremental rendering rather than re-parsing the whole buffer.',
           rationale:
-            'Token-rate reactive updates schedule layout far more often than the display can show, so a faster stream produces a jankier read.',
+            'Markdown and maths have delimiters that are invalid until closed. Naive re-parsing on every chunk makes the transcript flicker through malformed states at exactly the moment the user is reading it.',
           tradeoff:
-            'Adds a frame of latency and a buffer to reason about during teardown — worth it for stable frame pacing at speed.',
+            'The renderer must track open constructs across chunks — real complexity, in exchange for a stream that is readable while it arrives.',
         },
         {
-          decision: 'Lanes merged at render, not at ingest.',
+          decision: 'Persisted history as the source of truth; the view is derived.',
           rationale:
-            'Merging on arrival bakes in an ordering that later events can invalidate, and one failed stream can then corrupt a neighbour’s transcript position.',
+            'Anything held only in component state is lost on reload, and an assistant that forgets the conversation is one people stop opening.',
           tradeoff:
-            'Composition work happens on every render pass; kept cheap by memoising per-lane segments and only recomposing changed lanes.',
+            'Every turn transition has to be persisted, including failures, so the write path is busier than an ephemeral UI would need.',
         },
       ],
     },
     outcome: [
-      'Concurrent agent activity is legible at a glance — who is working, who is waiting on a tool, who failed — which was the difference between a demo and something people trusted in production.',
-      'Streaming stays smooth at high token rates because paint is decoupled from arrival, not because the stream was throttled.',
-      'Mid-stream failures degrade instead of erasing: partial content survives, the incomplete state is explicit, and retry is scoped to the failed turn.',
-      'The turn state machine became the contract between frontend and orchestrator — new agent types plug into existing states rather than requiring new UI.',
+      'Users move between specialist agents inside a single conversation, with the thread intact across the switch.',
+      'Streamed responses render Markdown and mathematical notation as they arrive, without passing through a broken intermediate state.',
+      'Conversations survive reload, which is what moved the feature from something people tried to something they returned to.',
+      'Adding a specialist agent is a registration against an existing contract rather than a new interface path.',
     ],
-    headlineMetric: { value: 'In production', label: 'Concurrent multi-agent streaming UI' },
-    stack: ['TypeScript', 'React', 'SSE / streaming', 'GPT APIs', 'State machines'],
+    headlineMetric: { value: 'In production', label: 'Runtime agent switching with streamed Markdown and maths' },
+    stack: ['Vue 3', 'TypeScript', 'GPT APIs', 'Real-time streaming', 'Markdown + maths rendering'],
     links: {
       live: null,
       repo: null,
-      privateNote: 'Production system — implementation details generalised.',
+      privateNote: 'Proprietary — part of the Nedamco Africa platform. Not publicly accessible.',
     },
   },
 
   {
     slug: 'nib-crms',
-    title: 'NIB-CRMS',
-    context: 'Personal project · full-stack ownership',
-    year: '2023 — 2024',
+    title: 'NIB Change Request Management System',
+    context: 'Personal project · full-stack owner & repo maintainer',
+    year: '2024 — 2025',
     positioning:
-      'A customer records system I built end to end to prove out cross-cutting concerns properly: AOP audit trail, RDF/linked-data layer and a SPARQL endpoint over ordinary relational data.',
-    role: 'Sole engineer — schema, security model, audit architecture, semantic layer and UI.',
+      'Four backend subsystems built end to end — AOP audit trail, notifications, transactional email and an RDF/JSON-LD layer with its own ontology and SPARQL endpoint — plus the test tier that caught a JWT/RBAC bug silently failing every permission check.',
+    role: 'Sole engineer and repo maintainer — backend subsystems, schema, security, semantic layer, UI refactor and the entire test tier.',
     problem:
-      'Records systems accumulate the same three failures. Audit logging gets written by hand at each call site, so it is inconsistent within a quarter and absent within a year. Authorisation gets scattered across controllers until nobody can state who can see what. And the data, though richly related, stays locked in a shape only the application that wrote it can interpret. I wanted to build the version where each of those is solved structurally rather than by discipline — and to do it on a stack where the mechanisms are explicit enough to be worth studying.',
+      'Records systems fail in predictable ways. Audit logging written by hand at each call site is inconsistent within a quarter and absent within a year. Authorisation scatters until nobody can state who can see what. Richly related data stays locked in a shape only the writing application understands. And the templates duplicate until a change has to be made in six places. I built this to solve each of those structurally rather than by discipline — and, as it turned out, to demonstrate why the test tier is not optional: a JWT/RBAC principal mismatch was failing every single permission check silently, and no amount of careful reading had surfaced it.',
     approach: [
-      'Implemented the audit trail as an AOP cross-cutting concern. Aspects intercept persistence operations and record actor, entity, before/after state and timestamp centrally. No business method contains logging code, so audit coverage cannot drift as features are added — the mechanism is structural, not a convention someone has to remember.',
-      'Owned the authorisation layer end to end: JWT authentication with role-based access enforced at the service boundary rather than in view templates. Roles resolve to permissions in one place; templates only ever ask whether a permission is held.',
-      'Added an RDF/linked-data layer over the relational model, mapping entities and relationships to a published vocabulary. Records stay in PostgreSQL where transactions belong; the semantic view is a projection, not a second write path.',
-      'Exposed a SPARQL endpoint so the graph could be queried on its own terms — federated, relationship-first questions that a REST surface would have needed a bespoke endpoint per question to answer.',
-      'Kept the UI server-rendered with Thymeleaf deliberately. For a records system, server rendering means the authorisation boundary and the render boundary are the same boundary — an unauthorised field is never serialised to the client at all.',
+      'Implemented the audit trail as an AOP cross-cutting concern over a redesigned schema, with CSV and JSON export. No business method contains logging code, so audit coverage cannot drift as features are added — the mechanism is structural, not a convention someone has to remember.',
+      'Built the notification system and a transactional email pipeline as separate subsystems rather than as side effects of the domain code, so a failed send is a retryable event instead of a lost one.',
+      'Added an RDF/JSON-LD linked-data layer with a custom ontology and a SPARQL endpoint. Records stay in PostgreSQL where transactions belong; the semantic view is a projection, not a second write path.',
+      'Established the test tier from zero — Testcontainers for real database behaviour, GreenMail for the email pipeline, RestAssured for the API surface and Playwright for end-to-end. Audit and email correctness cannot be demonstrated against mocks; both are about what actually reached a real system.',
+      'Refactored duplicated Thymeleaf markup into shared fragments and used the consolidation to introduce responsive layout, dark/light theming and accessibility in one place instead of six.',
     ],
     architecture: {
       summary:
-        'Spring Boot service with AOP aspects wrapping the persistence layer for audit and security; PostgreSQL holds transactional truth while an RDF projection exposes the same records through a SPARQL endpoint.',
+        'Spring Boot services with AOP aspects intercepting persistence for audit; PostgreSQL holds transactional truth while an RDF/JSON-LD projection with a custom ontology exposes the same records through a SPARQL endpoint. Notifications and transactional email run as independent subsystems.',
       nodes: [
-        { id: 'web', label: 'Thymeleaf UI', detail: 'server-rendered', tier: 'client' },
-        { id: 'sec', label: 'JWT / RBAC', detail: 'enforced at service edge', tier: 'edge' },
+        { id: 'web', label: 'Thymeleaf UI', detail: 'shared fragments · theming · a11y', tier: 'client' },
+        { id: 'sec', label: 'JWT / RBAC', detail: 'enforced at the service edge', tier: 'edge' },
         { id: 'svc', label: 'Spring Boot Services', detail: 'domain logic', tier: 'service' },
-        { id: 'aop', label: 'AOP Aspects', detail: 'audit · authorisation', tier: 'service' },
+        { id: 'aop', label: 'AOP Audit Aspect', detail: 'intercepts persistence', tier: 'service' },
+        { id: 'notify', label: 'Notification System', detail: 'independent subsystem', tier: 'service' },
+        { id: 'mail', label: 'Email Pipeline', detail: 'transactional, retryable', tier: 'service' },
         { id: 'pg', label: 'PostgreSQL', detail: 'transactional records', tier: 'data' },
-        { id: 'audit', label: 'Audit Store', detail: 'immutable trail', tier: 'data' },
-        { id: 'rdf', label: 'RDF Projection', detail: 'linked-data mapping', tier: 'data' },
+        { id: 'audit', label: 'Audit Store', detail: 'CSV / JSON export', tier: 'data' },
+        { id: 'rdf', label: 'RDF / JSON-LD', detail: 'custom ontology', tier: 'data' },
         { id: 'sparql', label: 'SPARQL Endpoint', detail: 'graph queries', tier: 'external' },
       ],
       edges: [
@@ -198,6 +228,8 @@ export const projects: CaseStudy[] = [
         { from: 'sec', to: 'svc' },
         { from: 'aop', to: 'svc', label: 'intercepts' },
         { from: 'aop', to: 'audit', label: 'writes trail' },
+        { from: 'svc', to: 'notify' },
+        { from: 'notify', to: 'mail' },
         { from: 'svc', to: 'pg' },
         { from: 'pg', to: 'rdf', label: 'projects' },
         { from: 'rdf', to: 'sparql' },
@@ -206,36 +238,48 @@ export const projects: CaseStudy[] = [
         {
           decision: 'Audit as an aspect, never as a call at the call site.',
           rationale:
-            'Hand-written audit lines are correct exactly as long as every contributor remembers them. Interception makes coverage a property of the architecture.',
+            'Hand-written audit lines stay correct exactly as long as every contributor remembers them. Interception makes coverage a property of the architecture instead of the reviewer’s attention.',
           tradeoff:
-            'Control flow becomes less locally obvious — you cannot see the logging by reading the method. Mitigated by keeping aspects few, narrowly pointcut and documented at the package boundary.',
+            'Control flow becomes less locally obvious — you cannot see the logging by reading the method. Mitigated by keeping pointcuts narrow and documented at the package boundary.',
         },
         {
-          decision: 'RDF as a read projection, not the system of record.',
+          decision: 'RDF/JSON-LD as a read projection with its own ontology, not the system of record.',
           rationale:
-            'Triple stores are excellent for relationship queries and poor for the transactional guarantees a records system needs. Splitting the roles keeps both honest.',
+            'Triple stores are excellent for relationship queries and poor at the transactional guarantees a records system needs. Splitting the roles lets each do what it is good at.',
           tradeoff:
-            'The projection can lag and the mapping is an artefact that must be maintained alongside schema changes.',
+            'The projection can lag, and the ontology is an artefact that must be maintained alongside schema changes.',
         },
         {
-          decision: 'Server-rendered UI for an authorisation-heavy domain.',
+          decision: 'Real dependencies in tests — Testcontainers and GreenMail rather than mocks.',
           rationale:
-            'When render and authorisation share a boundary, unauthorised data is never serialised — the strongest form of field-level access control available.',
+            'Audit and email are claims about what reached a database and an SMTP server. A mock can only confirm the code believed it did.',
           tradeoff:
-            'Gives up rich client interactivity. Correct for this domain; would be the wrong call for the digital twin.',
+            'Slower suite and heavier CI. It is what surfaced the JWT/RBAC principal mismatch, so the cost is settled.',
         },
       ],
     },
     outcome: [
-      'Audit coverage is structural: any persistence operation is recorded whether or not the developer writing it thought about auditing.',
-      'Authorisation is answerable — "who can see what" resolves in one place instead of being reconstructed by reading controllers.',
-      'The same records answer both transactional and graph-shaped questions, without a second write path or a sync job to keep consistent.',
-      'The project is where I formed the position that cross-cutting concerns belong in the architecture rather than in the reviewer’s attention span — a view I have applied to every team codebase since.',
+      'Audit coverage is structural: any persistence operation is recorded whether or not the developer writing it thought about auditing, with CSV/JSON export for the people who actually need to read it.',
+      'Diagnosed a JWT/RBAC principal mismatch that was silently failing every permission check — a failure mode that produces no error and no log line, and that only a real end-to-end tier exposes.',
+      'The same records answer transactional and graph-shaped questions through a SPARQL endpoint, with no second write path to keep in sync.',
+      'Consolidating duplicated Thymeleaf markup into shared fragments turned responsive layout, dark/light theming and accessibility into single-location changes.',
+      'This project is where I formed the position that cross-cutting concerns belong in the architecture rather than in the reviewer’s attention span — a view I have applied to every team codebase since.',
     ],
-    headlineMetric: { value: 'Sole author', label: 'Schema, security, audit, semantic layer & UI' },
-    stack: ['Spring Boot', 'Java', 'Thymeleaf', 'PostgreSQL', 'Spring AOP', 'JWT / RBAC', 'RDF', 'SPARQL'],
+    headlineMetric: { value: '4 subsystems', label: 'Audit, notifications, email and linked data — built end to end' },
+    stack: [
+      'Spring Boot',
+      'Java',
+      'Thymeleaf',
+      'PostgreSQL',
+      'Spring AOP',
+      'JWT / RBAC',
+      'RDF / JSON-LD',
+      'SPARQL',
+      'Testcontainers',
+      'Playwright',
+    ],
     links: {
-      // NEEDS-INPUT: public repo URL, if you want it linked.
+      // NEEDS-INPUT: not on github.com/meritshm441 — private, or hosted elsewhere?
       live: null,
       repo: null,
       privateNote: 'Repository link available on request.',
@@ -243,154 +287,161 @@ export const projects: CaseStudy[] = [
   },
 
   {
-    slug: 'shega-media-platform',
-    title: 'Shega Media Platform',
-    context: 'Media & data platform · 50k+ monthly active users',
-    year: '2022 — 2023',
+    slug: 'shega-platform',
+    title: 'Shega Media & DFS Ethiopia',
+    context: 'Nedamco Africa · outsourced to Shega Media and Technology',
+    year: 'Sep 2023 — Mar 2025',
     positioning:
-      'A Next.js media platform serving 50k+ MAU, restructured as independently deployable micro-frontends so editorial and product could ship without waiting on each other.',
-    role: 'Senior frontend engineer — micro-frontend architecture and delivery boundaries.',
+      'Next.js platforms serving 50,000+ monthly active users at sub-2s loads, including a real-time exchange-rate tool that lifted engagement 15%.',
+    role: 'Software Engineer — SEO-critical frontend, real-time data delivery, accessible component library and authentication across four backends.',
     problem:
-      'The platform carried two workloads with incompatible rhythms in one deployable. Editorial surfaces — articles, indexes, landing pages — change constantly, are read-heavy and must be fast for a first-time reader on a mid-range phone. Product surfaces — data tooling and authenticated views — change on a slower, more deliberate cycle. Sharing one build meant a small editorial change re-deployed everything, release coordination became the bottleneck, and no team could tune performance for its own surface. At 50k+ MAU the cost of a bad deploy is not theoretical.',
+      'Ethiopia’s leading tech news platform and its digital finance sibling had the same two demands pulling against each other. Editorial reach depends on search, so pages had to render fast and be crawlable, for 50,000+ monthly readers on connections that punish heavy payloads. The financial tooling on the same estate depends on data that is stale the moment it is fetched — exchange rates are not a page, they are a feed. On top of that the content came from four different backends (Appwrite, Strapi, Node.js services and a .NET team’s APIs), each with its own shape, and none of them a reason for a component to change.',
     approach: [
-      'Split along the deployment seam rather than the code seam. The boundary was drawn where release cadence differs, not where the folder structure suggested — teams that ship on different rhythms should not share a build artefact.',
-      'Used Module Federation so surfaces load each other at runtime and deploy independently. A remote can ship without a host rebuild, which is the entire point; anything less is a monorepo with extra ceremony.',
-      'Made the shared contract small and versioned deliberately — design tokens, the shell, auth context and a handful of primitives. Every addition to shared surface is a future coordinated deploy, so shared code had to justify itself.',
-      'Pinned shared singletons explicitly. Framework and router are shared and version-locked; loading two React instances is the failure mode that makes teams abandon micro-frontends, and it is prevented at configuration time, not discovered in production.',
-      'Held per-surface performance budgets. Editorial routes carry a strict payload ceiling on mobile — that is where the 50k+ readers actually are — while authenticated product routes trade payload for capability behind a login boundary readers never cross.',
+      'Rendered the editorial surfaces for search and speed with Next.js and TypeScript, holding a sub-2s load target for the reader-facing paths — the ones where 50,000+ monthly users actually are.',
+      'Delivered live financial data over GraphQL and WebSockets on the Node.js services, rather than polling. Rates change continuously; a poll interval is either too slow to be trusted or too frequent to be affordable.',
+      'Authored an accessible component library compliant with WCAG 2.2, making accessibility a property of the primitives instead of a review checklist. A checklist is applied when someone remembers; a component contract is applied every time it is used.',
+      'Implemented NextAuth authentication flows with OAuth and JWT across the platform, so the several surfaces shared one identity path rather than each solving it locally.',
+      'Consumed four backends — Appwrite, Strapi, Node.js and the .NET team’s APIs — behind a typed client layer so no backend’s payload shape reached a component, and worked directly with the .NET team to resolve data-flow and API defects rather than working around them.',
+      'Translated high-fidelity Figma designs into pixel-accurate responsive components with Tailwind, Sass and Material UI, deployed on Vercel.',
     ],
     architecture: {
       summary:
-        'A thin Next.js host shell composes independently deployed remotes over Module Federation; shared framework singletons are version-pinned and the shared contract is limited to tokens, shell and auth context.',
+        'Next.js renders editorial routes for search and speed on Vercel’s edge, while a WebSocket and GraphQL path over Node.js carries live financial data; four backends are normalised behind one typed client layer, with NextAuth providing a single identity path.',
       nodes: [
-        { id: 'shell', label: 'Host Shell', detail: 'Next.js · routing & layout', tier: 'client' },
-        { id: 'edit', label: 'Editorial Remote', detail: 'articles · indexes', tier: 'client' },
-        { id: 'prod', label: 'Product Remote', detail: 'authenticated tooling', tier: 'client' },
-        { id: 'shared', label: 'Shared Contract', detail: 'tokens · primitives · auth ctx', tier: 'client' },
-        { id: 'mf', label: 'Module Federation', detail: 'runtime composition', tier: 'edge' },
-        { id: 'cdn', label: 'Edge / CDN', detail: 'cached editorial routes', tier: 'edge' },
-        { id: 'cms', label: 'Content API', detail: 'editorial source', tier: 'service' },
+        { id: 'next', label: 'Next.js App', detail: 'SEO-critical rendering', tier: 'client' },
+        { id: 'lib', label: 'Component Library', detail: 'WCAG 2.2 compliant', tier: 'client' },
+        { id: 'client', label: 'Typed Client Layer', detail: 'normalises four backends', tier: 'client' },
+        { id: 'auth', label: 'NextAuth', detail: 'OAuth · JWT', tier: 'edge' },
+        { id: 'vercel', label: 'Vercel Edge', detail: 'delivery + caching', tier: 'edge' },
+        { id: 'gql', label: 'GraphQL / WebSockets', detail: 'live exchange rates', tier: 'service' },
+        { id: 'node', label: 'Node.js Services', detail: 'financial data', tier: 'service' },
+        { id: 'dotnet', label: '.NET Backend', detail: 'partner team', tier: 'service' },
+        { id: 'cms', label: 'Strapi / Appwrite', detail: 'editorial content', tier: 'data' },
       ],
       edges: [
-        { from: 'shell', to: 'mf' },
-        { from: 'mf', to: 'edit', label: 'loads remote' },
-        { from: 'mf', to: 'prod', label: 'loads remote' },
-        { from: 'shared', to: 'shell', label: 'version-pinned' },
-        { from: 'edit', to: 'cdn' },
-        { from: 'cdn', to: 'cms' },
+        { from: 'next', to: 'lib' },
+        { from: 'next', to: 'client' },
+        { from: 'next', to: 'auth' },
+        { from: 'next', to: 'vercel' },
+        { from: 'client', to: 'gql' },
+        { from: 'gql', to: 'node', label: 'streamed' },
+        { from: 'client', to: 'dotnet' },
+        { from: 'client', to: 'cms' },
       ],
       decisions: [
         {
-          decision: 'Boundaries drawn on release cadence, not on domain tidiness.',
+          decision: 'WebSockets for the rate feed; request/response everywhere else.',
           rationale:
-            'Micro-frontends exist to decouple deploys. A split that does not remove a release dependency has added distributed-systems cost for nothing.',
+            'A persistent connection is worth its cost only where the data genuinely changes continuously. Exchange rates qualify; articles do not.',
           tradeoff:
-            'The resulting boundaries can look arbitrary next to the domain model, and need explaining to anyone new to the codebase.',
+            'Two data paths to build and monitor, and a connection lifecycle to handle on a page users leave open.',
         },
         {
-          decision: 'Shared surface kept deliberately small and version-pinned.',
+          decision: 'Accessibility delivered as a component contract, not a checklist.',
           rationale:
-            'Every shared module is a coordination point. A large shared layer recreates the monolith’s release coupling while keeping the added complexity.',
+            'WCAG 2.2 compliance enforced at review depends on the reviewer. Enforced in the primitives, it holds for every consumer by default.',
           tradeoff:
-            'Some genuine duplication across remotes is accepted rather than promoted to shared — a cost paid knowingly to keep deploys independent.',
+            'The primitives are stricter and less immediately flexible; deviating means arguing for it rather than just writing different markup.',
         },
         {
-          decision: 'Separate performance budgets per surface.',
+          decision: 'Four backends normalised behind one typed client layer.',
           rationale:
-            'A single global budget is either too loose for the reader-facing path or too tight for authenticated tooling. Splitting them lets each be right.',
+            'Appwrite, Strapi, Node and .NET each have their own shape and their own release cycle. Letting those reach components makes every backend change a frontend change.',
           tradeoff:
-            'Two budgets to enforce and monitor; handled in CI so the ceiling is a build failure rather than a review comment.',
+            'A mapping layer to maintain, and a deliberate lag between a backend adding a field and the UI being able to use it.',
         },
       ],
     },
     outcome: [
-      'Editorial and product teams ship on their own cadence — a content-side change no longer waits on an unrelated product release.',
-      'Reader-facing routes keep a tight mobile payload ceiling independent of what authenticated surfaces add, protecting the experience for the 50k+ monthly readers who are the actual audience.',
-      'The shared contract stayed small enough to stay useful, because adding to it required arguing for a future coordinated deploy.',
-      'Runtime version pinning kept duplicate-framework failures out of production entirely — the standard reason micro-frontend efforts get reverted.',
+      '50,000+ monthly active users served at sub-2s load times on the SEO-critical editorial surfaces.',
+      'A 15% increase in user engagement on the platform’s core exchange-rate tool after moving it to real-time delivery over GraphQL and WebSockets.',
+      'Accessibility became structural through a WCAG 2.2-compliant component library rather than a recurring review burden.',
+      'Four backends were consumed without their shapes leaking into components, and defects in the .NET data flow were resolved with that team rather than papered over.',
+      'A unit testing suite on the media platform reduced regression risk during continuous editorial updates.',
     ],
-    headlineMetric: { value: '50k+ MAU', label: 'Independently deployable micro-frontends' },
-    stack: ['Next.js', 'React', 'TypeScript', 'Module Federation', 'Micro-frontends', 'Edge caching'],
+    headlineMetric: { value: '50,000+ MAU', label: 'Sub-2s loads · +15% engagement on the core rate tool' },
+    stack: ['Next.js', 'React', 'TypeScript', 'GraphQL', 'WebSockets', 'NextAuth', 'Tailwind CSS', 'Sass', 'Vitest'],
     links: {
-      // NEEDS-INPUT: public URL if you want to link the live platform.
-      live: null,
+      live: 'https://shega.co/',
       repo: null,
-      privateNote: 'Company platform — link on request.',
+      privateNote: 'Company platforms — source not public.',
     },
+    secondaryLinks: [{ label: 'DFS Ethiopia', url: 'https://digitalfinance.shega.co/' }],
   },
 
   {
     slug: 'heather-taupe',
     title: 'Heather Taupe',
-    context: 'Design system · creator & maintainer',
-    year: '2023 — present',
+    context: 'Nedamco Africa · design system, built from scratch',
+    year: '2025 — present',
     positioning:
-      'A token-based design system built so that a visual decision is made once, in one file, and cannot be quietly overridden downstream.',
-    role: 'Creator and maintainer — token architecture, theming model and adoption path.',
+      'A token-based dark-theme design system with a headless component layer — built so a visual decision is made once, in one place, and cannot be quietly overridden downstream.',
+    role: 'Creator and maintainer — token architecture, headless primitives, theming model and adoption path.',
     problem:
-      'Design systems usually fail in the same direction. They ship a component library, the components do not cover an edge case, someone reaches past them with a one-off style, and within two quarters the system describes only part of what is on screen. The root cause is that the components are the product — so the moment a component does not fit, the system has nothing left to offer. I wanted the tokens to be the product, with components as one consumer among several, so that reaching past a component still lands inside the system.',
+      'Design systems usually fail in the same direction. They ship a component library, the components do not cover an edge case, someone reaches past them with a one-off style, and within two quarters the system describes only part of what is on screen. The root cause is that the components are the product — so the moment a component does not fit, the system has nothing left to offer. The V2 platform needed a coherent dark-theme interface across typography, modals, forms and navigation, and needed it to stay coherent as features arrived faster than any central team could review them.',
     approach: [
-      'Made tokens the primitive and components the consumer. Every value ships as a CSS custom property; components reference semantic tokens only. Custom work outside the component set still consumes the same variables, so leaving the component library does not mean leaving the system.',
-      'Split raw ramps from semantic aliases. Markup never names a ramp step — it asks for `paper`, `ink`, `rule`, `accent`. Re-theming is then a remap of the semantic layer instead of a search-and-replace through every template.',
-      'Kept a warm neutral base with a single restrained accent, and treated whitespace and typographic hierarchy as the primary tools. Systems that lean on colour to signal hierarchy run out of colours; systems that lean on space and type scale do not.',
-      'Made theming a runtime concern, not a build concern. Light, dark and any future variant swap by reassigning custom properties on the root — no duplicate compiled stylesheets, no class explosion.',
-      'Wrote the adoption path first. A system nobody can migrate to incrementally does not get adopted, so tokens were designed to coexist with existing styles rather than demanding a rewrite as the price of entry.',
+      'Made tokens the primitive and components a consumer. Every value ships as a design token; the component layer references semantic tokens only, so custom work outside the library still lands inside the system.',
+      'Built the components headless — behaviour, state and accessibility separated from presentation. A headless primitive that does not fit a design can be restyled; a styled component that does not fit gets replaced by a one-off, which is how systems lose coverage.',
+      'Covered the primitives that actually carry an application: typography, modals, forms and navigation. Those are where inconsistency shows first and where accessibility is most often lost.',
+      'Defined the system dark-theme-first. Retrofitting dark onto a light-first palette produces contrast failures in exactly the dense, data-heavy surfaces this platform is made of.',
+      'Used Tailwind CSS v4 with the token layer as the single configuration surface, so the system has one place to edit rather than a config file and a stylesheet that can disagree.',
     ],
     architecture: {
       summary:
-        'A layered token graph — raw ramps feed semantic aliases, which feed component and utility layers — with theming applied by reassigning custom properties at the root rather than shipping parallel stylesheets.',
+        'A layered token graph — raw ramps feed semantic aliases, which feed the Tailwind v4 theme — consumed by a headless component layer that owns behaviour and accessibility while presentation stays entirely in tokens.',
       nodes: [
-        { id: 'raw', label: 'Raw Ramps', detail: 'taupe · clay · scale steps', tier: 'data' },
-        { id: 'sem', label: 'Semantic Aliases', detail: 'paper · ink · rule · accent', tier: 'service' },
-        { id: 'theme', label: 'Theme Layer', detail: 'root custom properties', tier: 'edge' },
-        { id: 'util', label: 'Utility Layer', detail: 'Tailwind theme extension', tier: 'client' },
-        { id: 'comp', label: 'Components', detail: 'one consumer of tokens', tier: 'client' },
+        { id: 'raw', label: 'Raw Ramps', detail: 'colour · type · space steps', tier: 'data' },
+        { id: 'sem', label: 'Semantic Aliases', detail: 'surface · ink · rule · accent', tier: 'service' },
+        { id: 'theme', label: 'Theme Layer', detail: 'dark-first, runtime swap', tier: 'edge' },
+        { id: 'tw', label: 'Tailwind v4 Theme', detail: 'single config surface', tier: 'client' },
+        { id: 'headless', label: 'Headless Primitives', detail: 'behaviour + a11y', tier: 'client' },
+        { id: 'ui', label: 'Typography · Modals · Forms · Nav', detail: 'the covered surface', tier: 'client' },
         { id: 'custom', label: 'Bespoke UI', detail: 'still token-bound', tier: 'client' },
       ],
       edges: [
         { from: 'raw', to: 'sem', label: 'aliased' },
         { from: 'sem', to: 'theme' },
-        { from: 'theme', to: 'util' },
-        { from: 'util', to: 'comp' },
-        { from: 'util', to: 'custom' },
+        { from: 'theme', to: 'tw' },
+        { from: 'tw', to: 'headless' },
+        { from: 'headless', to: 'ui' },
+        { from: 'tw', to: 'custom' },
       ],
       decisions: [
         {
-          decision: 'Tokens are the product; the component library is a consumer.',
+          decision: 'Tokens are the product; the component library is one consumer.',
           rationale:
-            'It keeps bespoke work inside the system. The usual failure — a one-off style that escapes the design language — stops being possible when the escape hatch still resolves to system tokens.',
+            'It keeps bespoke work inside the system. The usual failure — a one-off style escaping the design language — stops being possible when the escape hatch still resolves to system tokens.',
           tradeoff:
-            'Less out-of-the-box for a team that just wants components. The system asks consumers to understand a layer of indirection.',
+            'Less out-of-the-box for a team that just wants components; the system asks consumers to understand a layer of indirection.',
         },
         {
-          decision: 'Semantic aliases mandatory; raw ramp steps never referenced in markup.',
+          decision: 'Headless primitives rather than styled components.',
           rationale:
-            'Direct ramp references encode a theme assumption at every call site, and every one becomes an edit during a re-theme.',
+            'Behaviour and accessibility are the expensive, easily-broken parts and are worth centralising. Presentation is the part teams legitimately need to vary.',
           tradeoff:
-            'An extra naming layer to learn and to keep principled — semantic names have to be argued about rather than auto-generated.',
+            'Every consumer must apply presentation deliberately, so first use is slower than dropping in a pre-styled component.',
         },
         {
-          decision: 'Runtime theming via custom properties instead of build-time variants.',
+          decision: 'Dark-theme-first token definition.',
           rationale:
-            'One stylesheet serves every theme, theme switching costs nothing at runtime, and users get no flash of the wrong palette.',
+            'Dark retrofitted onto a light-first palette fails on contrast in dense data surfaces, which is most of this platform. Defining it first makes the hard case the default case.',
           tradeoff:
-            'Requires browser support for custom properties throughout — acceptable, and it rules out static extraction of theme-specific CSS.',
+            'The light theme becomes the derived one and needs its own contrast verification rather than inheriting it.',
         },
       ],
     },
     outcome: [
-      'Visual decisions live in one file. Changing the accent, the neutral ramp or the type scale is a single edit that propagates everywhere, including to UI the component library never anticipated.',
-      'Bespoke interfaces stay inside the design language, because the path outside the components still runs through the tokens.',
-      'Light and dark are the same stylesheet — theming became a property of the token layer instead of a maintenance burden that doubles with every variant.',
-      'This site runs on it. The palette, type scale and motion constants you are reading are the system’s tokens, consumed exactly the way it asks consumers to.',
+      'A complete reusable library of primitives covering typography, modals, forms and navigation — the surface where inconsistency and accessibility gaps show up first.',
+      'Visual decisions live in the token layer, so changing the palette or type scale propagates everywhere, including to UI the component library never anticipated.',
+      'Headless primitives kept behaviour and accessibility centralised while leaving presentation free, which is what stopped teams from reaching for one-off components.',
+      'The system was the substrate for the V2 migration — the design system and the platform architecture were built to fit each other rather than reconciled afterwards.',
     ],
-    headlineMetric: { value: 'One file', label: 'Token graph the whole system resolves through' },
-    stack: ['Design tokens', 'CSS custom properties', 'Tailwind CSS', 'TypeScript', 'Theming architecture'],
+    headlineMetric: { value: 'From scratch', label: 'Token layer plus headless primitives across the platform' },
+    stack: ['Design tokens', 'Tailwind CSS v4', 'Vue 3', 'TypeScript', 'Headless components', 'WCAG 2.2'],
     links: {
-      // NEEDS-INPUT: repo or documentation URL, if public.
       live: null,
       repo: null,
-      privateNote: 'Documentation link on request.',
+      privateNote: 'Internal to the Nedamco Africa platform — walkthrough available on request.',
     },
   },
 ]

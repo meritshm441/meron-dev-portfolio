@@ -13,19 +13,29 @@ useReveal(root, { stagger: 0.07 })
     <div class="shell">
       <SectionHeading
         id="research-heading"
-        eyebrow="Applied research"
+        :eyebrow="research.eyebrow"
         :title="`${research.title} (${research.abbreviation})`"
         :lede="research.subtitle"
       />
 
+      <!-- Stated up front, not buried. A proposal presented honestly reads as
+           confident; the same proposal implied to be finished work does not. -->
+      <p
+        data-reveal
+        class="text-small mb-12 inline-flex items-center gap-2.5 rounded-full border border-rule px-4 py-2 text-ink-muted"
+      >
+        <span aria-hidden="true" class="size-1.5 rounded-full bg-accent"></span>
+        {{ research.approved ? 'Approved — in progress' : 'Proposed topic — pending approval' }}
+      </p>
+
       <div class="grid gap-x-8 gap-y-12 md:grid-cols-12">
         <!-- Abstract: the load-bearing content. Given the wide column. -->
         <div class="md:col-span-7">
-          <p data-reveal class="eyebrow mb-4">Abstract</p>
+          <p data-reveal class="eyebrow mb-4">Proposal</p>
           <p data-reveal class="text-ink-muted">{{ research.abstract }}</p>
 
           <div data-reveal class="mt-10">
-            <p class="eyebrow mb-5">Research questions</p>
+            <p class="eyebrow mb-5">Questions it would answer</p>
             <ol class="space-y-4">
               <li
                 v-for="(question, i) in research.questions"
@@ -42,7 +52,7 @@ useReveal(root, { stagger: 0.07 })
         </div>
 
         <div class="md:col-span-4 md:col-start-9">
-          <p data-reveal class="eyebrow mb-5">Contributions</p>
+          <p data-reveal class="eyebrow mb-5">Intended contributions</p>
           <dl class="space-y-6">
             <div
               v-for="item in research.contributions"
@@ -79,9 +89,7 @@ useReveal(root, { stagger: 0.07 })
                 Framework source
               </a>
             </div>
-            <p v-else class="text-small mt-3 text-ink-muted">
-              Write-up in preparation — happy to discuss the methodology and early results directly.
-            </p>
+            <p v-else class="text-small mt-3 text-ink-muted">{{ research.note }}</p>
           </div>
         </div>
       </div>

@@ -1,60 +1,144 @@
 /* ---------------------------------------------------------------------------
- * Everything personal and unverifiable lives here. Nothing below is invented —
- * fields marked NEEDS-INPUT are left null on purpose and the UI degrades to a
- * sensible non-linked state rather than shipping a dead href.
+ * Sourced from your CV (Meron_Teshome_Resume_Upto_Date.pdf). Nothing here is
+ * inferred beyond what that document states.
  * ------------------------------------------------------------------------- */
 
 export const profile = {
   name: 'Meron Teshome',
-  role: 'Senior Frontend Engineer & Frontend Team Lead',
-  /** One-line positioning statement — the hero's whole argument. */
+  fullName: 'Meron Teshome Tadesse',
+  /* CV headline is "Senior Full-Stack Engineer | Frontend Team Lead". Kept as
+     written — the backend ownership on CCW is what makes it true, and it is a
+     stronger claim than "frontend engineer" for the same body of work. */
+  role: 'Senior Full-Stack Engineer & Frontend Team Lead',
+  company: 'Nedamco Africa',
+
   positioning:
-    'I lead frontend for a Netherlands-headquartered product team from Addis Ababa — building geospatial and AI-assisted interfaces that hold up under real architectural load.',
+    'I lead frontend at Nedamco Africa from Addis Ababa — and own the parts of the stack most frontend leads hand off: the authorization layer, the geospatial API, and the design system underneath it all.',
+
   location: 'Addis Ababa, Ethiopia',
-  remoteContext: 'Netherlands-HQ product org',
-  email: 'meron.teshome@nedamcoacademy.org',
+  remoteContext: 'Nedamco Africa · Netherlands-HQ',
+  email: 'meritshm9@gmail.com',
+  githubUsername: 'meritshm441',
+  linkedinUrl: 'https://linkedin.com/in/meron-teshome-74bbb2215',
 
-  // NEEDS-INPUT: your GitHub handle. Drives the live repo section and the
-  // profile link in the footer. Until it is set the section renders its
-  // static fallback and says so.
-  githubUsername: '' as string,
+  /* GitHub's REST API does not expose pinned repos, and star count is not a
+     useful ranking signal on this account. So featuring is explicit: name the
+     repos you want first and everything else falls back to recency.
+     CURATE THIS — these are my picks from your 35 public repos. */
+  featuredRepos: [
+    'enterprise-learning-center',
+    'learning-platform',
+    '-multivendor-ecommerce-app',
+    'eoffice-platform',
+    'exchange-rate-mine',
+    'ecommerce-project',
+  ] as string[],
 
-  // NEEDS-INPUT: optional. Leave empty to hide the link entirely.
-  linkedinUrl: '' as string,
-  /** Canonical origin — used for OpenGraph URLs and JSON-LD. */
+  // NEEDS-INPUT: your domain. Also update index.html and public/sitemap.xml.
   siteUrl: 'https://meronteshome.dev',
 } as const
 
+/* ---------------------------------------------------------------------------
+ * Only 5 of your 30 public repos carry a description on GitHub, so the cards
+ * would mostly render blank. Two ways to fix that, in order of preference:
+ *
+ *   1. Add descriptions on GitHub — they show up here automatically and help
+ *      you everywhere else too.
+ *   2. Write a one-liner here. Used ONLY when GitHub has none. I have left it
+ *      empty rather than guess at what these projects are.
+ * ------------------------------------------------------------------------- */
+export const repoNotes: Record<string, string> = {
+  // 'enterprise-learning-center': 'One line on what it is and why it exists.',
+}
+
+/** Compact career spine. Dates and framing straight from the CV. */
+export const timeline = [
+  {
+    period: 'Mar 2025 — Present',
+    role: 'Software Engineer — Frontend Team Lead',
+    org: 'Nedamco Africa',
+    note: 'Recalled from the Shega Media partnership to lead platform modernisation in-house.',
+  },
+  {
+    period: 'Sep 2023 — Mar 2025',
+    role: 'Software Engineer (outsourced to Shega Media & Technology)',
+    org: 'Nedamco Africa',
+    note: 'Next.js platforms serving 50,000+ monthly active users at sub-2s load times.',
+  },
+  {
+    period: 'Jul 2022 — Aug 2023',
+    role: 'Azure Cloud Specialist (Trainee)',
+    org: 'Nedamco Africa',
+    note: 'Earned six Microsoft certifications; trained and onboarded 12 engineering recruits.',
+  },
+  {
+    period: 'Apr 2022 — Jun 2022',
+    role: 'Software Engineer Intern',
+    org: 'Dan Energy Research and Development',
+    note: 'Flutter application for real-time fuel monitoring across 10+ industrial sites.',
+  },
+] as const
+
+export const education = [
+  {
+    degree: 'MSc Software Engineering',
+    school: 'HiLCoE School of Computer Science and Technology',
+    period: 'In progress — expected Dec 2027',
+  },
+  {
+    degree: 'BSc Computer Science',
+    school: 'HiLCoE School of Computer Science and Technology',
+    period: 'Graduated Apr 2022',
+  },
+] as const
+
 export const about = {
-  /** Kept short on purpose. Senior tone = fewer, load-bearing sentences. */
   paragraphs: [
-    'I work at the seam where interface decisions become architecture decisions. Most of what I own day to day is not component code — it is the contracts around it: how state is shaped before it reaches a view, where a boundary belongs, which coupling a team can afford this quarter and which one will quietly cost them a year.',
-    'Leading a frontend team across a Netherlands-Ethiopia split has made me deliberate about how systems are written down. Decisions that live only in someone’s head do not survive a timezone gap, so I default to explicit boundaries, typed contracts at every service edge, and design tokens over ad-hoc styling. The result is a codebase that a colleague eight hours away can reason about without a call.',
-    'That bias is also what my MSc research is about. Architectural Entropy Score measures the structural decay that accumulates when code is generated faster than it is reasoned about — the same failure mode I watch for in review, expressed as something a CI pipeline can gate on.',
+    'I work at the seam where interface decisions become architecture decisions — and I have a habit of following that seam past the boundary I was hired to stop at. On the CCW digital twin I led the V2 migration off a monolithic legacy codebase into modular Vue 3, then went on to design the platform’s location-scoped authorization model and its geospatial API from scratch, because the frontend could not be made coherent while those two remained ambiguous.',
+    'Leading a team across a Netherlands–Ethiopia split has made me deliberate about how decisions get written down. A choice that lives only in someone’s head does not survive a timezone gap, so I default to explicit boundaries, typed contracts at every service edge, and tokens over ad-hoc styling. Most of my leverage goes into guardrails rather than review comments: Vitest, pre-commit hooks, class sorting and environment-driven config took environment-related deployment errors to zero and cut onboarding time for new engineers.',
+    'It is also the direction I want to take into my MSc. The thesis topic I am developing, Architectural Entropy Score, would measure the structural decay that accumulates when code enters a codebase faster than it is reasoned about — the same failure mode I watch for in review, expressed as something a pipeline can gate on rather than something a senior engineer has to happen to notice.',
   ],
 
-  /** How I work — concrete commitments, not adjectives. */
   principles: [
     {
+      title: 'Default-deny, everywhere it matters',
+      body: 'The CCW permission layer denies by default and grants explicitly, including the Microsoft Graph fallback for group-overage tokens. An access model that fails open is not an access model — it is a delay before an incident.',
+    },
+    {
       title: 'Boundaries before abstractions',
-      body: 'I would rather ship two honest modules with a clear seam than one clever abstraction that hides where the coupling actually is. Abstractions earn their place after the third repetition, not the first.',
+      body: 'I would rather ship two honest modules with a clear seam than one clever abstraction hiding where the coupling really is. Decomposing a 41KB store into single-responsibility modules was not tidying — it was making the coupling visible enough to argue about.',
     },
     {
-      title: 'The type system is documentation that cannot rot',
-      body: 'Every API edge gets a narrow, hand-written contract. Generated types describe what a backend currently returns; a hand-written one describes what the frontend is willing to depend on.',
+      title: 'Guardrails scale; review does not',
+      body: 'Reviews catch what a reviewer happens to be alert to that day. Pre-commit hooks, a test tier and env-driven config catch it every time. Most of my leadership effort goes into making the correct thing also the easiest thing to type.',
     },
     {
-      title: 'Performance is a budget, not a pass',
-      body: 'Payload ceilings and interaction targets get set at design time and enforced in CI. Optimising after a regression ships is a tax; refusing the regression is free.',
+      title: 'Own the layer that is blocking you',
+      body: 'Authorization and the geospatial API were backend work. They were also the reason the frontend could not be finished, so I designed both. Seniority is largely the willingness to take the ambiguous layer rather than file a ticket against it.',
+    },
+  ],
+
+  stack: [
+    {
+      group: 'Frontend',
+      items: ['Vue 3', 'React', 'Next.js', 'TypeScript', 'Pinia', 'Redux', 'Tailwind CSS v4'],
     },
     {
-      title: 'Lead by making the default path the right one',
-      body: 'Reviews scale badly. Tokens, lint rules, scaffolds and quality gates scale well. Most of my leadership leverage goes into making the correct thing also the easiest thing to type.',
+      group: 'Backend',
+      items: ['Django / DRF', 'Spring Boot', '.NET / C#', 'Node.js', 'PostgreSQL / PostGIS'],
+    },
+    {
+      group: 'Data & mapping',
+      items: ['Mapbox GL', 'COG / GeoJSON', 'ECharts', 'ApexCharts', 'GraphQL', 'WebSockets'],
+    },
+    {
+      group: 'Platform & quality',
+      items: ['Azure DevOps', 'Docker', 'CI/CD', 'Vitest', 'Playwright', 'Testcontainers', 'OWASP'],
     },
   ],
 } as const
 
 export const contact = {
-  headline: 'Open to senior and lead frontend conversations',
-  body: 'Architecture reviews, design system work, or a team that needs its frontend direction set. Direct email is best — I answer everything that is not a template.',
+  headline: 'Open to senior and lead engineering conversations',
+  body: 'Architecture reviews, design system work, authorization and geospatial systems, or a team that needs its frontend direction set. Direct email is best — I answer everything that is not a template.',
 } as const

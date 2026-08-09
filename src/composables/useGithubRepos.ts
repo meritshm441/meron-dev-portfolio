@@ -59,13 +59,22 @@ function normalise(raw: GithubRepoPayload): Repo {
 }
 
 /**
- * Featured-repo selection. GitHub's pinned repos are not exposed by the REST
- * API, so we approximate: drop forks and archived repos, then rank by stars
- * and recency of real code activity.
+ * Featured-repo selection.
+ *
+ * GitHub's REST API does not expose pinned repos, and ranking by stars is
+ * meaningless on an account whose work is mostly private or unstarred — it
+ * would just surface whatever happened to be public longest. So featuring is
+ * explicit: `featured` names win, in the order given; everything else falls
+ * back to most recent real code activity.
  */
-function selectFeatured(repos: Repo[], limit: number): Repo[] {
+function selectFeatured(repos: Repo[], limit: number, featured: readonly string[]): Repo[] {
+  const rank = new Map(featured.map((name, i) => [name.toLowerCase(), i]))
+
   return [...repos]
     .sort((a, b) => {
+      const ra = rank.get(a.name.toLowerCase()) ?? Number.POSITIVE_INFINITY
+      const rb = rank.get(b.name.toLowerCase()) ?? Number.POSITIVE_INFINITY
+      if (ra !== rb) return ra - rb
       if (b.stars !== a.stars) return b.stars - a.stars
       return Date.parse(b.updatedAt) - Date.parse(a.updatedAt)
     })
@@ -97,6 +106,8 @@ function writeCache(envelope: CacheEnvelope): void {
 export interface UseGithubReposOptions {
   username: string
   limit?: number
+  /** Repo names to surface first, in order. See `profile.featuredRepos`. */
+  featured?: readonly string[]
 }
 
 export interface UseGithubReposResult {
@@ -111,7 +122,7 @@ export interface UseGithubReposResult {
 }
 
 export function useGithubRepos(options: UseGithubReposOptions): UseGithubReposResult {
-  const { username, limit = 6 } = options
+  const { username, limit = 6, featured = [] } = options
 
   const repos = shallowRef<Repo[]>([])
   const all = shallowRef<Repo[]>([])
@@ -121,7 +132,7 @@ export function useGithubRepos(options: UseGithubReposOptions): UseGithubReposRe
 
   function commit(list: Repo[]): void {
     all.value = list
-    repos.value = selectFeatured(list, limit)
+    repos.value = selectFeatured(list, limit, featured)
   }
 
   function useFallback(reason: string | null): void {

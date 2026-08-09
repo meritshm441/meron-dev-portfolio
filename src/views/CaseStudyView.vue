@@ -103,6 +103,16 @@ useSeo(() => {
         >
           Source on GitHub
         </a>
+        <a
+          v-for="link in project.secondaryLinks ?? []"
+          :key="link.url"
+          :href="link.url"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="link-rule text-small text-ink-muted hover:text-ink"
+        >
+          {{ link.label }}
+        </a>
         <p
           v-if="!project.links.live && !project.links.repo && project.links.privateNote"
           class="text-small text-ink-faint"

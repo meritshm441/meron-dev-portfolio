@@ -1,17 +1,11 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import SectionHeading from '@/components/SectionHeading.vue'
-import { about } from '@/content/profile'
+import { about, timeline, education } from '@/content/profile'
 import { useReveal } from '@/composables/useMotion'
 
 const root = ref<HTMLElement | null>(null)
-useReveal(root, { stagger: 0.08 })
-
-const stack = [
-  { group: 'Frontend', items: ['Vue 3', 'React', 'Next.js', 'TypeScript', 'Mapbox GL JS'] },
-  { group: 'Backend', items: ['.NET / C#', 'Python / Django', 'Spring Boot', 'PostgreSQL'] },
-  { group: 'Platform', items: ['Azure', 'CI/CD quality gates', 'Design systems', 'Static analysis'] },
-]
+useReveal(root, { stagger: 0.07 })
 </script>
 
 <template>
@@ -48,8 +42,48 @@ const stack = [
         </dl>
       </div>
 
-      <div class="mt-16 grid gap-x-8 gap-y-8 border-t border-rule pt-10 sm:grid-cols-3">
-        <div v-for="column in stack" :key="column.group" data-reveal>
+      <!-- Career spine. Compact on purpose — this is a portfolio, not a CV. -->
+      <div class="mt-20 grid gap-x-8 gap-y-12 md:grid-cols-12">
+        <div class="md:col-span-7">
+          <p data-reveal class="eyebrow mb-6">Track record</p>
+          <ol>
+            <li
+              v-for="entry in timeline"
+              :key="entry.period"
+              data-reveal
+              class="grid gap-x-6 gap-y-1 border-t border-rule py-5 sm:grid-cols-[11rem_1fr]"
+            >
+              <p class="text-small text-ink-faint tabular-nums">{{ entry.period }}</p>
+              <div>
+                <p class="text-small font-medium">
+                  {{ entry.role }}
+                  <span class="text-ink-faint">· {{ entry.org }}</span>
+                </p>
+                <p class="text-small mt-1 text-ink-muted">{{ entry.note }}</p>
+              </div>
+            </li>
+          </ol>
+        </div>
+
+        <div class="md:col-span-4 md:col-start-9">
+          <p data-reveal class="eyebrow mb-6">Education</p>
+          <ol>
+            <li
+              v-for="entry in education"
+              :key="entry.degree"
+              data-reveal
+              class="border-t border-rule py-5"
+            >
+              <p class="font-display text-[1.0625rem]">{{ entry.degree }}</p>
+              <p class="text-small mt-1 text-ink-muted">{{ entry.school }}</p>
+              <p class="text-micro mt-1 text-ink-faint">{{ entry.period }}</p>
+            </li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="mt-16 grid gap-x-8 gap-y-8 border-t border-rule pt-10 sm:grid-cols-2 lg:grid-cols-4">
+        <div v-for="column in about.stack" :key="column.group" data-reveal>
           <p class="eyebrow mb-4">{{ column.group }}</p>
           <ul class="text-small space-y-1.5 text-ink-muted">
             <li v-for="item in column.items" :key="item">{{ item }}</li>

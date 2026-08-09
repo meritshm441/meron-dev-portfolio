@@ -81,10 +81,16 @@ export function personJsonLd(): Record<string, unknown> {
   return {
     '@context': 'https://schema.org',
     '@type': 'Person',
-    name: profile.name,
+    name: profile.fullName,
+    alternateName: profile.name,
     jobTitle: profile.role,
     email: `mailto:${profile.email}`,
     url: profile.siteUrl,
+    worksFor: { '@type': 'Organization', name: profile.company },
+    alumniOf: {
+      '@type': 'CollegeOrUniversity',
+      name: 'HiLCoE School of Computer Science and Technology',
+    },
     address: {
       '@type': 'PostalAddress',
       addressLocality: 'Addis Ababa',
@@ -94,11 +100,21 @@ export function personJsonLd(): Record<string, unknown> {
       'Frontend architecture',
       'Vue.js',
       'React',
+      'Next.js',
       'TypeScript',
       'Design systems',
+      'Azure Active Directory authorization',
       'Geospatial web applications',
-      'Static analysis',
+      'Mapbox GL',
+      'Django REST Framework',
+      'Spring Boot',
     ],
+    hasCredential: {
+      '@type': 'EducationalOccupationalCredential',
+      credentialCategory: 'certification',
+      name: 'Microsoft Certified — Azure (DevOps Engineer Expert, Solutions Architect Expert, and associate-level certifications)',
+      recognizedBy: { '@type': 'Organization', name: 'Microsoft' },
+    },
     ...(sameAs.length ? { sameAs } : {}),
   }
 }

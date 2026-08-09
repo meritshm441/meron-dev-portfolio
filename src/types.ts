@@ -50,6 +50,8 @@ export interface CaseStudy {
     /** Why there is no link, shown in place of one. */
     privateNote?: string
   }
+  /** Additional public properties, where one case study covers more than one. */
+  secondaryLinks?: { label: string; url: string }[]
 }
 
 export interface Certification {

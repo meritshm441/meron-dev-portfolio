@@ -13,27 +13,53 @@ npm run snapshot:repos # refresh the static GitHub fallback
 
 ---
 
-## Before you publish — the five things that need your input
+## Content sourcing
 
-Everything below is deliberately empty rather than invented. The UI degrades
-honestly in each case (no dead links, no fabricated data).
+All copy is derived from `Meron_Teshome_Resume_Upto_Date.pdf`. Nothing is
+embellished past it, and everything unverifiable is left empty rather than
+invented — the UI degrades honestly in each case (no dead links, no fake data).
 
-| What | Where | What happens until you set it |
+**One deliberate deviation:** the CV headline is "Senior Full-Stack Engineer |
+Frontend Team Lead", and that is what the site says — not "Senior Frontend
+Engineer". The CCW authorization layer and geospatial API are backend work you
+owned, and the full-stack claim is both truer and stronger.
+
+**AES is framed as a proposed thesis topic pending approval**, not as research in
+progress. `src/content/research.ts` → set `approved: true` when it is signed off
+and the section's status chip and framing switch automatically.
+
+### Still needs your input
+
+| What | Where | Current behaviour |
 | --- | --- | --- |
-| GitHub username | `src/content/profile.ts` → `githubUsername` | Repo section says the feed isn't configured; GitHub links are hidden |
-| Live / repo URLs per project | `src/content/projects.ts` → `links` | Case study shows `privateNote` instead of a link |
-| The other 4 Azure certifications | `src/content/certifications.ts` | Strip shows "+4 further Azure certifications" |
-| AES write-up link | `src/content/research.ts` → `writeUpUrl` | Research section shows a status line instead |
-| Canonical domain | `src/content/profile.ts` → `siteUrl`, plus `index.html` | OG/canonical URLs point at `meronteshome.dev` |
+| Canonical domain | `profile.ts` → `siteUrl`, `index.html`, `public/sitemap.xml` | Points at `meronteshome.dev` |
+| The 7th certification | `certifications.ts` | Strip states **6** — the count your CV actually names. See the note in that file |
+| NIB-CRMS repo link | `projects.ts` → `nib-crms.links.repo` | Not on `github.com/meritshm441`; shows "link available on request" |
+| Repo descriptions | GitHub, or `profile.ts` → `repoNotes` | 25 of 30 repos have none, so those cards render without a blurb |
+| Featured repo order | `profile.ts` → `featuredRepos` | My picks from your 30 public repos — curate these |
+| Credential URLs | `certifications.ts` → `credentialUrl` | Chips are non-clickable text |
 
-Once the username is set:
+### The certification discrepancy
+
+Your CV is internally inconsistent: the summary says 7 certifications, the
+trainee bullet says 6, and the list names 5. The site states **6** (the 5 named
+plus the Data Engineer Associate you mentioned separately) because that is the
+number backed by an actual name. Raise `totalActiveCertifications` and add the
+missing entry once you confirm it.
+
+### Refreshing the GitHub fallback
 
 ```bash
-npm run snapshot:repos   # writes real repos into src/content/github-fallback.ts
+npm run snapshot:repos   # rewrites src/content/github-fallback.ts (30 repos currently)
 ```
 
 That file is what visitors see when GitHub rate-limits them. Re-run it
 periodically, or add it to your deploy pipeline before `npm run build`.
+
+Featuring is explicit rather than star-ranked: your repos are all at 0 stars, so
+ranking by stars would just surface whatever has been public longest.
+`profile.featuredRepos` names what comes first; everything else falls back to
+most recent push.
 
 ---
 

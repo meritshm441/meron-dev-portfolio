@@ -13,6 +13,7 @@ useReveal(root, { stagger: 0.05 })
 const { repos, all, loading, source, notice, load } = useGithubRepos({
   username: profile.githubUsername,
   limit: 6,
+  featured: profile.featuredRepos,
 })
 
 onMounted(load)

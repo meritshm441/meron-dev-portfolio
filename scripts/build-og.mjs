@@ -23,7 +23,7 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" v
   <circle cx="1035" cy="120" r="5" fill="${ACCENT}"/>
 
   <text x="90" y="132" font-family="Inter, Helvetica, Arial, sans-serif" font-size="20"
-        letter-spacing="3.2" fill="${MUTED}">ADDIS ABABA · NETHERLANDS-HQ PRODUCT ORG</text>
+        letter-spacing="3.2" fill="${MUTED}">ADDIS ABABA · NEDAMCO AFRICA</text>
 
   <text x="86" y="286" font-family="Georgia, 'Times New Roman', serif" font-size="112"
         fill="${INK}" letter-spacing="-3">Meron Teshome</text>
@@ -31,14 +31,14 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" v
   <line x1="90" y1="352" x2="1110" y2="352" stroke="${RULE}" stroke-width="1"/>
 
   <text x="90" y="418" font-family="Georgia, 'Times New Roman', serif" font-size="40" fill="${INK}">
-    Senior Frontend Engineer &amp; Frontend Team Lead
+    Senior Full-Stack Engineer &amp; Frontend Team Lead
   </text>
 
   <text x="90" y="478" font-family="Inter, Helvetica, Arial, sans-serif" font-size="25" fill="${MUTED}">
-    Geospatial and AI-assisted interfaces · design systems
+    Vue 3 · Next.js · Azure AD authorization · Mapbox geospatial
   </text>
   <text x="90" y="516" font-family="Inter, Helvetica, Arial, sans-serif" font-size="25" fill="${MUTED}">
-    Applied research on architectural entropy
+    Token-based design systems
   </text>
 
   <rect x="90" y="556" width="54" height="3" fill="${ACCENT}"/>
