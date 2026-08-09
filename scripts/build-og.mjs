@@ -8,11 +8,13 @@ import sharp from 'sharp'
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const out = resolve(root, 'public/og.png')
 
-const PAPER = '#fbf9f6'
-const INK = '#191613'
-const MUTED = '#61554a'
-const ACCENT = '#a34e2e'
-const RULE = '#d6ccbf'
+// Mirrors the semantic aliases in src/styles/tokens.css — sharp cannot read CSS
+// variables, so these are the one place the ramp is duplicated. Keep in sync.
+const PAPER = '#f7f8fa'
+const INK = '#0d1117'
+const MUTED = '#4d5866'
+const ACCENT = '#1f6feb'
+const RULE = '#c3cbd6'
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <rect width="1200" height="630" fill="${PAPER}"/>

@@ -22,22 +22,28 @@ export const projects: CaseStudy[] = [
       'Built the geospatial API layer that the map consumes — COG raster tiles for imagery and GeoJSON overlays for interactive features. Splitting the two matters: raster streams by tile and never needs feature identity, while overlays need per-feature interaction and are far smaller.',
       'Decomposed 41KB monolithic Pinia stores into single-responsibility modules and extracted composables for REST access, data fetching and map initialisation. A store that size is not a state container, it is an undocumented coupling surface between every feature that touches it.',
       'Delivered the real-time reporting layer on the same foundation — sensor filtering, multi-range time selectors, statistical histograms, dual-axis trend charts, scatter-plot regression and radial gauges — which is what proved the decomposed stores and shared composables actually held under a demanding surface.',
+      'Built the platform’s multi-agent AI assistant as a surface on the same architecture. The useful answers came from different specialist agents, so the conversation is the durable object and the agent is a property of a turn within it — switching specialist changes who answers next rather than starting a new session, which is the only reason to offer switching at all. History is persisted and the view derived from it, so a reload resumes instead of restarts.',
+      'Made that assistant’s streaming render incrementally with partial-token safety. Responses arrive token by token as Markdown and mathematical notation, where a half-arrived code fence or maths expression is not merely incomplete but syntactically wrong; unterminated constructs render as pending rather than being parsed as broken, so the transcript never flickers through a malformed state on its way to being correct.',
       'Introduced the engineering guardrails as part of the migration, not after it: Vitest, Tailwind class sorting, pre-commit hooks, and environment-variable-driven configuration.',
     ],
     architecture: {
       summary:
-        'Modular Vue 3 client with single-responsibility Pinia stores over shared composables; Azure MSAL v3 acquires tokens for a default-deny, location-scoped permission layer in Django/DRF, which serves COG raster tiles and GeoJSON overlays from PostgreSQL/PostGIS to Mapbox GL.',
+        'Modular Vue 3 client with single-responsibility Pinia stores over shared composables; Azure MSAL v3 acquires tokens for a default-deny, location-scoped permission layer in Django/DRF, which serves COG raster tiles and GeoJSON overlays from PostgreSQL/PostGIS to Mapbox GL. The AI assistant rides the same client architecture: a runtime agent registry picks the specialist, streamed tokens render incrementally through a partial-safe Markdown and maths pipeline, and the persisted conversation store is the source of truth the view derives from.',
       nodes: [
         { id: 'ui', label: 'Vue 3 Client', detail: 'TypeScript · modular V2', tier: 'client' },
         { id: 'stores', label: 'Pinia Stores', detail: 'single-responsibility modules', tier: 'client' },
         { id: 'comp', label: 'Shared Composables', detail: 'REST · fetching · map init', tier: 'client' },
         { id: 'map', label: 'Mapbox GL', detail: 'raster tiles + vector overlays', tier: 'client' },
         { id: 'ds', label: 'Design System', detail: 'Tailwind v4 tokens · headless', tier: 'client' },
-        { id: 'chat', label: 'AI Chat Interface', detail: 'multi-agent, streaming', tier: 'client' },
+        { id: 'chat', label: 'AI Chat Interface', detail: 'persisted conversation store', tier: 'client' },
+        { id: 'render', label: 'Incremental Renderer', detail: 'Markdown + maths, partial-safe', tier: 'client' },
+        { id: 'registry', label: 'Agent Registry', detail: 'runtime specialist switching', tier: 'client' },
         { id: 'msal', label: 'Azure MSAL v3', detail: 'token acquisition', tier: 'edge' },
         { id: 'authz', label: 'Default-Deny Authz', detail: 'security group → tenant', tier: 'edge' },
+        { id: 'stream', label: 'Streaming Transport', detail: 'real-time token delivery', tier: 'edge' },
         { id: 'drf', label: 'Django / DRF', detail: 'platform API', tier: 'service' },
         { id: 'geo', label: 'Geospatial API', detail: 'COG tiles · GeoJSON', tier: 'service' },
+        { id: 'agents', label: 'GPT Multi-Agent Backend', detail: 'specialist agents', tier: 'service' },
         { id: 'pg', label: 'PostgreSQL / PostGIS', detail: 'spatial data', tier: 'data' },
         { id: 'aad', label: 'Azure AD', detail: 'identity · security groups', tier: 'external' },
         { id: 'graph', label: 'Microsoft Graph', detail: 'group-overage fallback', tier: 'external' },
@@ -48,6 +54,10 @@ export const projects: CaseStudy[] = [
         { from: 'comp', to: 'map' },
         { from: 'ds', to: 'ui', label: 'tokens' },
         { from: 'chat', to: 'ui' },
+        { from: 'registry', to: 'agents', label: 'selects specialist' },
+        { from: 'agents', to: 'stream' },
+        { from: 'stream', to: 'render', label: 'tokens' },
+        { from: 'render', to: 'chat', label: 'commits turn' },
         { from: 'ui', to: 'msal' },
         { from: 'msal', to: 'aad', label: 'auth' },
         { from: 'msal', to: 'authz', label: 'bearer' },
@@ -85,6 +95,20 @@ export const projects: CaseStudy[] = [
           tradeoff:
             'Two paths to build, cache and monitor rather than one endpoint.',
         },
+        {
+          decision: 'One conversation, many agents — not one conversation per agent.',
+          rationale:
+            'Users arrive with a question, not with a choice of specialist. Preserving the thread across a switch is what makes switching worth offering at all; separate chats per agent is just a restart with extra steps.',
+          tradeoff:
+            'Turns must carry their agent identity and the transcript has to make authorship visible, which is more state than a single-agent thread needs.',
+        },
+        {
+          decision: 'Partial-token-safe incremental rendering rather than re-parsing the whole buffer.',
+          rationale:
+            'Markdown and maths have delimiters that are invalid until closed. Naive re-parsing on every chunk makes the transcript flicker through malformed states at exactly the moment the user is reading it.',
+          tradeoff:
+            'The renderer must track open constructs across chunks — real complexity, in exchange for a stream that is readable while it arrives.',
+        },
       ],
     },
     outcome: [
@@ -92,6 +116,7 @@ export const projects: CaseStudy[] = [
       'Authorization is a designed layer, not an accumulation: security-group-to-tenant mapping, default-deny, automated provisioning and a group-overage fallback, covered by a 45-test suite.',
       'The geospatial layer serves COG raster tiles and GeoJSON overlays to Mapbox from PostGIS — built to fit how a map actually consumes data rather than what was easiest to expose.',
       'Guardrails took environment-related deployment errors to zero and measurably cut onboarding time for new team members.',
+      'The multi-agent assistant shipped to production: users move between specialist agents inside a single conversation with the thread intact, streamed Markdown and mathematical notation render without passing through a broken intermediate state, and conversations survive reload — which is what moved it from something people tried to something they returned to. Adding a specialist is a registration against an existing contract, not a new interface path.',
       'The demanding surfaces — the reporting dashboard and the AI chat interface — were built on the decomposed stores and shared composables, which is the real test of whether that decomposition was correct.',
     ],
     headlineMetric: {
@@ -108,86 +133,13 @@ export const projects: CaseStudy[] = [
       'Django / DRF',
       'PostgreSQL / PostGIS',
       'COG / GeoJSON',
+      'GPT APIs',
+      'Real-time streaming',
     ],
     links: {
       live: null,
       repo: null,
       privateNote: 'Proprietary — private network (Nedamco Africa). Architecture discussed here, source not public.',
-    },
-  },
-
-  {
-    slug: 'multi-agent-chat',
-    title: 'Multi-Agent AI Chat Interface',
-    context: 'Nedamco Africa · production surface on the CCW platform',
-    year: '2025',
-    positioning:
-      'A GPT-powered chat interface where a user switches between specialist agents mid-conversation, with streamed Markdown and maths that stays correct while it is still arriving.',
-    role: 'Engineered the interface end to end — streaming, incremental rendering, agent switching and conversation persistence.',
-    problem:
-      'The platform needed an assistant that was genuinely useful to specialists, which ruled out one general-purpose agent: the useful answers came from different specialist agents, and users needed to move between them inside a single line of enquiry rather than restarting elsewhere. Three things make that harder than a standard chat pane. Responses stream token by token, so the renderer is always handling a partial document. That document contains Markdown and mathematical notation, where a half-arrived block is not merely incomplete but syntactically wrong. And switching agents mid-conversation only helps if the conversation itself survives the switch — otherwise the user has restarted, just without saying so.',
-    approach: [
-      'Made the conversation the durable object and the agent a property of a turn within it. Switching specialists is then a change of who answers next, not a new session — which is the entire reason to offer switching rather than separate chats.',
-      'Rendered streamed content incrementally with partial-token safety. An unterminated code fence or a half-written maths expression is rendered as pending rather than parsed as broken syntax, so the transcript never flickers through a malformed state on its way to being correct.',
-      'Rendered mathematical notation alongside Markdown, because the specialist answers this interface exists to deliver are not plain prose and degrade badly as raw source.',
-      'Persisted conversation history as the source of truth and derived the view from it, so a reload resumes rather than restarts — the difference between a demo and a tool people keep open.',
-      'Made agent switching a runtime concern with a shared contract, so adding a specialist is registration rather than a new UI path.',
-    ],
-    architecture: {
-      summary:
-        'A persisted conversation store is the source of truth; streamed turns render incrementally through a Markdown and maths pipeline with partial-token safety, and a runtime agent registry decides which specialist answers next.',
-      nodes: [
-        { id: 'ui', label: 'Chat Interface', detail: 'transcript + composer', tier: 'client' },
-        { id: 'render', label: 'Incremental Renderer', detail: 'Markdown + maths, partial-safe', tier: 'client' },
-        { id: 'registry', label: 'Agent Registry', detail: 'runtime specialist switching', tier: 'client' },
-        { id: 'store', label: 'Conversation Store', detail: 'persistent history', tier: 'client' },
-        { id: 'stream', label: 'Streaming Transport', detail: 'real-time token delivery', tier: 'edge' },
-        { id: 'agents', label: 'GPT Multi-Agent Backend', detail: 'specialist agents', tier: 'service' },
-      ],
-      edges: [
-        { from: 'ui', to: 'store', label: 'reads' },
-        { from: 'registry', to: 'agents', label: 'selects specialist' },
-        { from: 'agents', to: 'stream' },
-        { from: 'stream', to: 'render', label: 'tokens' },
-        { from: 'render', to: 'store', label: 'commits turn' },
-        { from: 'store', to: 'ui' },
-      ],
-      decisions: [
-        {
-          decision: 'One conversation, many agents — not one conversation per agent.',
-          rationale:
-            'Users arrive with a question, not with a choice of specialist. Preserving the thread across a switch is what makes switching worth offering at all.',
-          tradeoff:
-            'Turns must carry their agent identity and the transcript has to make authorship visible, which is more state than a single-agent thread needs.',
-        },
-        {
-          decision: 'Partial-token-safe incremental rendering rather than re-parsing the whole buffer.',
-          rationale:
-            'Markdown and maths have delimiters that are invalid until closed. Naive re-parsing on every chunk makes the transcript flicker through malformed states at exactly the moment the user is reading it.',
-          tradeoff:
-            'The renderer must track open constructs across chunks — real complexity, in exchange for a stream that is readable while it arrives.',
-        },
-        {
-          decision: 'Persisted history as the source of truth; the view is derived.',
-          rationale:
-            'Anything held only in component state is lost on reload, and an assistant that forgets the conversation is one people stop opening.',
-          tradeoff:
-            'Every turn transition has to be persisted, including failures, so the write path is busier than an ephemeral UI would need.',
-        },
-      ],
-    },
-    outcome: [
-      'Users move between specialist agents inside a single conversation, with the thread intact across the switch.',
-      'Streamed responses render Markdown and mathematical notation as they arrive, without passing through a broken intermediate state.',
-      'Conversations survive reload, which is what moved the feature from something people tried to something they returned to.',
-      'Adding a specialist agent is a registration against an existing contract rather than a new interface path.',
-    ],
-    headlineMetric: { value: 'In production', label: 'Runtime agent switching with streamed Markdown and maths' },
-    stack: ['Vue 3', 'TypeScript', 'GPT APIs', 'Real-time streaming', 'Markdown + maths rendering'],
-    links: {
-      live: null,
-      repo: null,
-      privateNote: 'Proprietary — part of the Nedamco Africa platform. Not publicly accessible.',
     },
   },
 

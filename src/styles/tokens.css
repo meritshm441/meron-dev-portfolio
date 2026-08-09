@@ -1,36 +1,40 @@
 /* ---------------------------------------------------------------------------
- * Heather Taupe — design tokens
+ * Design tokens — cool graphite + one electric blue.
  *
- * PROPOSED RAMP. This is the single source of truth for the whole site: every
- * colour, type step, spacing rhythm and motion constant is declared here and
- * consumed through Tailwind utilities (`bg-paper`, `text-ink`, `font-display`,
+ * This is the single source of truth for the whole site: every colour, type
+ * step, spacing rhythm and motion constant is declared here and consumed
+ * through Tailwind utilities (`bg-paper`, `text-ink`, `font-display`,
  * `text-display-1`, …). Replacing the palette means editing this file only.
  *
  * Structure:
- *   --color-taupe-*   raw ramp (warm neutral, never used directly in markup)
- *   --color-clay-*    the single restrained accent
+ *   --color-slate-*   raw ramp (cool neutral, never used directly in markup)
+ *   --color-blue-*    the single restrained accent
  *   semantic aliases  paper / ink / muted / rule / accent — what components use
+ *
+ * The ramp is spaced for legibility, not for even lightness steps: 500/600/700
+ * are deliberately close together because that band carries every piece of
+ * secondary text and each end has to clear 4.5:1 against its own background.
  * ------------------------------------------------------------------------- */
 
 @theme {
   /* -- raw ramp ---------------------------------------------------------- */
-  --color-taupe-50: #fbf9f6;
-  --color-taupe-100: #f4f0ea;
-  --color-taupe-200: #e8e1d7;
-  --color-taupe-300: #d6ccbf;
-  --color-taupe-400: #b9ab9b;
-  --color-taupe-500: #9c8c7b;
-  --color-taupe-600: #7e6f60;
-  --color-taupe-700: #61554a;
-  --color-taupe-800: #443c34;
-  --color-taupe-900: #2a2521;
-  --color-taupe-950: #191613;
+  --color-slate-50: #f7f8fa;
+  --color-slate-100: #eef0f4;
+  --color-slate-200: #dde2e8;
+  --color-slate-300: #c3cbd6;
+  --color-slate-400: #97a2b2; /* dark: ink-muted   — 7.3:1 on paper */
+  --color-slate-500: #7a8698; /* dark: ink-faint   — 5.1:1 on paper */
+  --color-slate-600: #64707f; /* light: ink-faint  — 4.7:1 on paper */
+  --color-slate-700: #4d5866; /* light: ink-muted  — 6.8:1 on paper */
+  --color-slate-800: #343d4b;
+  --color-slate-900: #1f2530;
+  --color-slate-950: #0d1117;
 
   /* -- accent: one colour, used sparingly -------------------------------- */
-  --color-clay-400: #c9764f;
-  --color-clay-500: #a34e2e; /* brand accent — rules, marks, hover states */
-  --color-clay-600: #8f4225; /* accessible text-on-paper variant (6.4:1)   */
-  --color-clay-900: #3d1d10;
+  --color-blue-400: #4f9cf9; /* dark-mode accent — 6.7:1 on slate-950       */
+  --color-blue-500: #1f6feb; /* brand accent — rules, marks, hover states   */
+  --color-blue-600: #0f5bd1; /* accessible text-on-paper variant (5.7:1)    */
+  --color-blue-900: #0a2540;
 
   /* -- typography -------------------------------------------------------- */
   --font-display: 'Fraunces Variable', 'Fraunces', ui-serif, Georgia, serif;
@@ -72,8 +76,9 @@
   --ease-editorial: cubic-bezier(0.22, 0.61, 0.36, 1);
   --ease-exit: cubic-bezier(0.4, 0, 0.6, 1);
 
-  /* Grain overlay strength — the only "texture" in the system. */
-  --grain-opacity: 0.035;
+  /* Grain overlay strength — the only "texture" in the system. Lower than a
+     warm palette wants: on cool neutrals the same noise reads as banding. */
+  --grain-opacity: 0.022;
 }
 
 /* ---------------------------------------------------------------------------
@@ -97,49 +102,49 @@
 :root {
   color-scheme: light;
 
-  --paper: var(--color-taupe-50);
+  --paper: var(--color-slate-50);
   --paper-raised: #ffffff;
-  --paper-sunken: var(--color-taupe-100);
-  --ink: var(--color-taupe-950);
-  --ink-muted: var(--color-taupe-700);
-  --ink-faint: var(--color-taupe-500);
-  --rule: color-mix(in oklab, var(--color-taupe-300) 60%, transparent);
-  --rule-strong: var(--color-taupe-300);
-  --accent: var(--color-clay-500);
-  --accent-ink: var(--color-clay-600);
-  --accent-wash: color-mix(in oklab, var(--color-clay-500) 9%, transparent);
+  --paper-sunken: var(--color-slate-100);
+  --ink: var(--color-slate-950);
+  --ink-muted: var(--color-slate-700);
+  --ink-faint: var(--color-slate-600);
+  --rule: color-mix(in oklab, var(--color-slate-300) 55%, transparent);
+  --rule-strong: var(--color-slate-300);
+  --accent: var(--color-blue-500);
+  --accent-ink: var(--color-blue-600);
+  --accent-wash: color-mix(in oklab, var(--color-blue-500) 8%, transparent);
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  --paper: var(--color-taupe-950);
-  --paper-raised: #201c19;
-  --paper-sunken: #131110;
-  --ink: var(--color-taupe-100);
-  --ink-muted: var(--color-taupe-400);
-  --ink-faint: var(--color-taupe-500);
-  --rule: color-mix(in oklab, var(--color-taupe-700) 70%, transparent);
-  --rule-strong: var(--color-taupe-700);
-  --accent: var(--color-clay-400);
-  --accent-ink: var(--color-clay-400);
-  --accent-wash: color-mix(in oklab, var(--color-clay-400) 14%, transparent);
+  --paper: var(--color-slate-950);
+  --paper-raised: #161b22;
+  --paper-sunken: #090c10;
+  --ink: var(--color-slate-100);
+  --ink-muted: var(--color-slate-400);
+  --ink-faint: var(--color-slate-500);
+  --rule: color-mix(in oklab, var(--color-slate-800) 75%, transparent);
+  --rule-strong: var(--color-slate-800);
+  --accent: var(--color-blue-400);
+  --accent-ink: var(--color-blue-400);
+  --accent-wash: color-mix(in oklab, var(--color-blue-400) 12%, transparent);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
 
-    --paper: var(--color-taupe-950);
-    --paper-raised: #201c19;
-    --paper-sunken: #131110;
-    --ink: var(--color-taupe-100);
-    --ink-muted: var(--color-taupe-400);
-    --ink-faint: var(--color-taupe-500);
-    --rule: color-mix(in oklab, var(--color-taupe-700) 70%, transparent);
-    --rule-strong: var(--color-taupe-700);
-    --accent: var(--color-clay-400);
-    --accent-ink: var(--color-clay-400);
-    --accent-wash: color-mix(in oklab, var(--color-clay-400) 14%, transparent);
+    --paper: var(--color-slate-950);
+    --paper-raised: #161b22;
+    --paper-sunken: #090c10;
+    --ink: var(--color-slate-100);
+    --ink-muted: var(--color-slate-400);
+    --ink-faint: var(--color-slate-500);
+    --rule: color-mix(in oklab, var(--color-slate-800) 75%, transparent);
+    --rule-strong: var(--color-slate-800);
+    --accent: var(--color-blue-400);
+    --accent-ink: var(--color-blue-400);
+    --accent-wash: color-mix(in oklab, var(--color-blue-400) 12%, transparent);
   }
 }

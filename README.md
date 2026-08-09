@@ -68,15 +68,20 @@ most recent push.
 `src/styles/tokens.css` is the whole system. It is the only file that names a
 colour, a type step or a motion constant.
 
-**Two layers, on purpose.** Raw ramps (`--color-taupe-*`, `--color-clay-*`) are
+**Two layers, on purpose.** Raw ramps (`--color-slate-*`, `--color-blue-*`) are
 never referenced in markup. Components use the semantic layer — `paper`, `ink`,
 `ink-muted`, `rule`, `accent`, `accent-ink` — so a re-theme is a remap of ~10
 aliases rather than a search across every template. Dark mode reassigns those
 same aliases at the root; there is no second stylesheet.
 
-The taupe ramp and the clay accent are **proposed**, since you asked to correct
-them. To swap in the real Heather Taupe values, edit the `@theme` block at the
-top of that file and nothing else.
+**Palette: cool graphite with one electric blue.** Every text pair clears WCAG
+AA — `ink-muted` 6.8:1 and `ink-faint` 4.7:1 on light paper, 7.3:1 and 5.1:1 on
+dark; `accent-ink` (`#0f5bd1` / `#4f9cf9`) is the variant used wherever the
+accent carries text, at 5.7:1 and 6.7:1. The bare `accent` is for rules, marks
+and hover states, which only need 3:1. Changing the palette means editing the
+`@theme` block at the top of `tokens.css` — plus the four assets that cannot
+read CSS variables: `scripts/build-og.mjs`, `public/favicon.svg`,
+`public/site.webmanifest`, and the `theme-color` meta tags in `index.html`.
 
 **Type.** Fraunces Variable (display, `SOFT 0 / WONK 1` — editorial, not
 decorative) and Inter Variable (body), both self-hosted via Fontsource so
@@ -125,7 +130,9 @@ visible everywhere via a single `:focus-visible` rule on the accent colour; the
 project card's hover panel is present in the DOM at all times (the animation is
 only its visual entrance) so it is never hidden from assistive tech or touch;
 the activity chart carries a text `role="img"` label; loading state announces
-via `role="status"`.
+via `role="status"`. The chart's line draws itself in via a `stroke-dashoffset`
+animation, so it carries its own reduced-motion rule that clears the dash
+outright — collapsing the duration alone would freeze it on its first frame.
 
 The architecture diagram is semantic HTML bands rather than positioned SVG —
 it reflows on a phone, tolerates long labels, and reads correctly aloud.
