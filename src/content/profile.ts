@@ -60,10 +60,16 @@ export const timeline = [
     note: 'Recalled from the Shega Media partnership to lead platform modernisation in-house.',
   },
   {
-    period: 'Sep 2023 — Mar 2025',
+    period: 'Nov 2023 — Mar 2025',
     role: 'Software Engineer (outsourced to Shega Media & Technology)',
     org: 'Nedamco Africa',
     note: 'Next.js platforms serving 50,000+ monthly active users at sub-2s load times.',
+  },
+  {
+    period: 'Sep 2023 — Nov 2023',
+    role: 'Software Engineer',
+    org: 'Nedamco Africa',
+    note: 'Full-time software engineering role at Nedamco ahead of the Shega Media partnership.',
   },
   {
     period: 'Jul 2022 — Aug 2023',
