@@ -202,6 +202,33 @@
   }
 }
 
+@layer components {
+  /* <details> disclosure with a plus/minus marker. The summary is the
+     whole row, at least 44px tall. */
+  .disclosure > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 2.75rem;
+    cursor: pointer;
+    list-style: none;
+  }
+  .disclosure > summary::-webkit-details-marker {
+    display: none;
+  }
+  .disclosure > summary::after {
+    content: '+';
+    font-family: var(--font-mono);
+    font-size: 1.125rem;
+    line-height: 1;
+    color: var(--accent-ink);
+  }
+  .disclosure[open] > summary::after {
+    content: '−';
+  }
+}
+
 @layer utilities {
   /* Section divider: a hairline with survey ticks every 24px and a taller
      mark every 120px, the fine coordinate grid of the field-notes motif.
