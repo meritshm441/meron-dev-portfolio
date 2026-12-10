@@ -65,8 +65,10 @@ export const profile = {
     'training-app',
   ] as string[],
 
-  // NEEDS-INPUT: your domain. Also update index.html and public/sitemap.xml.
-  siteUrl: 'https://meronteshome.dev',
+  /* Canonical origin, no trailing slash. Vercel URL until a custom domain
+     exists — when it does, change it here AND in index.html,
+     public/sitemap.xml and public/robots.txt (grep for the old origin). */
+  siteUrl: 'https://meron-dev-portfolio.vercel.app',
 } as const
 
 /* ---------------------------------------------------------------------------
