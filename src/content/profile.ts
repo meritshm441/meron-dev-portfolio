@@ -27,7 +27,12 @@ export const profile = {
   /* Served from /public. The hero shows "Download CV" only when this file is
      present at build time (see vite.config.ts → __CV_AVAILABLE__); otherwise it
      falls back to a mailto asking for the CV, so the link can never 404.
-     NEEDS-INPUT: drop your current CV at public/Meron-Teshome-Tadesse-CV.pdf. */
+     NEEDS-INPUT: drop your current CV at public/Meron-Teshome-Tadesse-CV.pdf —
+     an export WITHOUT your phone number (this file is public to anyone and to
+     scrapers). Before publishing it, also update in the CV: the headline
+     ("Frontend Engineer | React · TypeScript · REST APIs") to match the site's
+     "Senior Full-Stack Engineer & Frontend Team Lead" positioning, and
+     "Microsoft Azure (6)" plus the trainee bullet to the 5 active certs. */
   cvPath: '/Meron-Teshome-Tadesse-CV.pdf',
 
   /** Home-page meta description (≤160 chars). Mirrored in index.html. */
@@ -114,8 +119,8 @@ export const timeline = [
     period: 'Jul 2022 — Aug 2023',
     role: 'Azure Cloud Specialist (Trainee)',
     org: 'Nedamco Africa',
-    // NEEDS-INPUT: the CV said "earned six"; five are confirmed active, so no
-    // count is stated here. Put a number back only if it matches LinkedIn.
+    // No count on purpose: six were earned on this track, but one (Data
+    // Engineer Associate) has lapsed and the site states 5 active.
     note: 'Earned Microsoft Azure certifications on a full-time Azure engineering track; trained and onboarded 12 engineering recruits.',
   },
   {

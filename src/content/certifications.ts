@@ -4,13 +4,10 @@ import type { Certification } from '@/types'
  * Active certifications — exactly the five confirmed as active (Dec 2026),
  * in the same order and wording as LinkedIn should show them.
  *
- * Removed: "Azure Data Engineer Associate" — it was listed here from an
- * earlier brief but is not among the confirmed active certifications.
- * NEEDS-INPUT: if it is active, add it back and raise the total to 6.
- *
- * Older CV versions mention 6 or 7 certifications. The site now states only
- * what is confirmed: 5. Raise `totalActiveCertifications` only alongside a
- * named entry — the "+N further" chip covers any gap honestly.
+ * Azure Data Engineer Associate has lapsed (confirmed Dec 2026), so it is not
+ * listed. CVs that say "Microsoft Azure (6)" predate that and should be
+ * updated to 5. Raise `totalActiveCertifications` only alongside a named
+ * entry — the "+N further" chip covers any gap honestly.
  * ------------------------------------------------------------------------- */
 
 export const totalActiveCertifications = 5

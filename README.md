@@ -34,11 +34,9 @@ Every open item is marked `NEEDS-INPUT` in the code (`grep -rn NEEDS-INPUT src p
 
 | What | Where | Current behaviour |
 | --- | --- | --- |
-| CV PDF | `public/Meron-Teshome-Tadesse-CV.pdf` | Hero shows "Request my CV" (mailto) until the file exists; "Download CV" appears automatically on the next build |
+| CV PDF | `public/Meron-Teshome-Tadesse-CV.pdf` | Hero shows "Request my CV" (mailto) until the file exists; "Download CV" appears automatically on the next build. Use an export **without the phone number**, with the headline aligned to the site's title and the certification count at 5 |
 | Repo descriptions / boilerplate READMEs | GitHub, or `profile.ts` → `repoNotes` | Only `frameline` has a description; the list of boilerplate repos is in `profile.ts` above `featuredRepos` |
 | Frameline role framing | `projects.ts` → `frameline.role` | Neutral wording; decide whether to mention AI-assisted development |
-| Data Engineer Associate | `certifications.ts` | Removed — not among the 5 confirmed active certifications |
-| Trainee "six certifications" | `profile.ts` → `timeline` | Count dropped until it matches LinkedIn |
 | NIB-CRMS repo link | `projects.ts` → `nib-crms.links.repo` | Not on `github.com/meritshm441`; shows "link available on request" |
 | Credential URLs | `certifications.ts` → `credentialUrl` | Chips are non-clickable text |
 | AES write-up / repo | `research.ts` | Status note shown instead of links |
@@ -48,8 +46,8 @@ Every open item is marked `NEEDS-INPUT` in the code (`grep -rn NEEDS-INPUT src p
 
 The site states **5** active certifications — Azure Solutions Architect Expert,
 DevOps Engineer Expert, Azure Security Engineer Associate, Azure Developer
-Associate and Azure Administrator Associate. Older CV versions mention 6 or 7;
-add an entry and raise `totalActiveCertifications` only once it is confirmed.
+Associate and Azure Administrator Associate. Data Engineer Associate has
+lapsed, so CVs that say 6 are out of date.
 
 ### Featured repositories
 
