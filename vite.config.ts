@@ -11,11 +11,15 @@ const cvAvailable = existsSync(
 )
 
 /* Fonts are otherwise discovered only after main.css is parsed. Preloading
-   the two latin files the hero renders with starts them alongside the CSS.
+   the two latin files the hero renders with (Inter body, Space Grotesk
+   headings; the mono label face is small and can arrive later) starts them alongside the CSS.
    Only latin: the other subsets are unicode-range gated and never fetched
    for English text. */
 function preloadHeroFonts(): Plugin {
-  const wanted = [/\/inter-latin-wght-normal-[\w-]+\.woff2$/, /\/fraunces-latin-wght-normal-[\w-]+\.woff2$/]
+  const wanted = [
+    /\/inter-latin-wght-normal-[\w-]+\.woff2$/,
+    /\/space-grotesk-latin-wght-normal-[\w-]+\.woff2$/,
+  ]
   return {
     name: 'preload-hero-fonts',
     apply: 'build',

@@ -1,90 +1,72 @@
 /* ---------------------------------------------------------------------------
- * Design tokens — cool graphite + one electric blue.
+ * Design tokens: "Engineering field notes".
  *
- * This is the single source of truth for the whole site: every colour, type
- * step, spacing rhythm and motion constant is declared here and consumed
- * through Tailwind utilities (`bg-paper`, `text-ink`, `font-display`,
- * `text-display-1`, …). Replacing the palette means editing this file only.
+ * Off-white survey paper, near-black ink, one signal accent (survey orange)
+ * used only for links, calls to action and highlights. Every colour, type
+ * step, spacing value and motion constant lives here and is consumed through
+ * Tailwind utilities (`bg-paper`, `text-ink`, `font-display`, `text-h1`, ...).
  *
- * Structure:
- *   --color-slate-*   raw ramp (cool neutral, never used directly in markup)
- *   --color-blue-*    the single restrained accent
- *   semantic aliases  paper / ink / muted / rule / accent — what components use
- *
- * The ramp is spaced for legibility, not for even lightness steps: 500/600/700
- * are deliberately close together because that band carries every piece of
- * secondary text and each end has to clear 4.5:1 against its own background.
+ * Contrast (WCAG 2.2, text on --paper, light / dark):
+ *   ink 16.2 / 15.7 · ink-muted 7.4 / 8.5 · ink-faint 4.9 / 6.0
+ *   accent-ink 5.0 / 8.1 · accent-hover 6.6 / 10.0 · on-accent 5.6 / 8.1
+ * All pass AA for body text; on --paper-raised every pair is higher still.
  * ------------------------------------------------------------------------- */
 
 @theme {
-  /* -- raw ramp ---------------------------------------------------------- */
-  --color-slate-50: #f7f8fa;
-  --color-slate-100: #eef0f4;
-  --color-slate-200: #dde2e8;
-  --color-slate-300: #c3cbd6;
-  --color-slate-400: #97a2b2; /* dark: ink-muted   — 7.3:1 on paper */
-  --color-slate-500: #8290a2; /* dark: ink-faint   — 5.8:1 on paper, 4.9:1 on accent-wash */
-  --color-slate-600: #5d6977; /* light: ink-faint  — 5.3:1 on paper, 4.8:1 on accent-wash */
-  --color-slate-700: #4d5866; /* light: ink-muted  — 6.8:1 on paper */
-  --color-slate-800: #343d4b;
-  --color-slate-900: #1f2530;
-  --color-slate-950: #0d1117;
-
-  /* -- accent: one colour, used sparingly -------------------------------- */
-  --color-blue-400: #4f9cf9; /* dark-mode accent — 6.7:1 on slate-950       */
-  --color-blue-500: #1f6feb; /* brand accent — rules, marks, hover states   */
-  --color-blue-600: #0f5bd1; /* accessible text-on-paper variant (5.7:1)    */
-  --color-blue-900: #0a2540;
-
   /* -- typography -------------------------------------------------------- */
-  --font-display: 'Fraunces Variable', 'Fraunces', ui-serif, Georgia, serif;
-  --font-sans: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: ui-monospace, 'SFMono-Regular', 'Cascadia Mono', monospace;
+  --font-display: 'Space Grotesk Variable', 'Space Grotesk Fallback', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Inter Variable', 'Inter Fallback', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', 'Cascadia Mono', monospace;
 
-  /* Editorial scale. Fluid between 380px and 1400px viewports so the rhythm
-     survives on mobile without a pile of breakpoint overrides. */
-  --text-micro: 0.75rem;
-  --text-micro--line-height: 1.4;
-  --text-micro--letter-spacing: 0.08em;
+  /* Fluid scale, tuned between 360px and 1600px viewports. */
+  --text-label: 0.75rem;
+  --text-label--line-height: 1.4;
+  --text-label--letter-spacing: 0.08em;
 
-  --text-small: 0.8125rem;
-  --text-small--line-height: 1.6;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.55;
 
-  --text-body: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
-  --text-body--line-height: 1.7;
+  --text-body: clamp(1rem, 0.97rem + 0.15vw, 1.0625rem);
+  --text-body--line-height: 1.65;
 
-  --text-lead: clamp(1.125rem, 1.03rem + 0.42vw, 1.375rem);
-  --text-lead--line-height: 1.6;
+  --text-lead: clamp(1.125rem, 1.05rem + 0.35vw, 1.375rem);
+  --text-lead--line-height: 1.55;
 
-  --text-display-3: clamp(1.5rem, 1.34rem + 0.7vw, 1.9375rem);
-  --text-display-3--line-height: 1.25;
-  --text-display-3--letter-spacing: -0.015em;
+  --text-h3: clamp(1.25rem, 1.1rem + 0.6vw, 1.75rem);
+  --text-h3--line-height: 1.25;
+  --text-h3--letter-spacing: -0.01em;
 
-  --text-display-2: clamp(2rem, 1.6rem + 1.75vw, 3.25rem);
-  --text-display-2--line-height: 1.1;
-  --text-display-2--letter-spacing: -0.02em;
+  --text-h2: clamp(1.75rem, 1.35rem + 1.8vw, 3rem);
+  --text-h2--line-height: 1.1;
+  --text-h2--letter-spacing: -0.02em;
 
-  --text-display-1: clamp(2.75rem, 1.9rem + 3.7vw, 5.75rem);
-  --text-display-1--line-height: 0.98;
-  --text-display-1--letter-spacing: -0.03em;
+  --text-h1: clamp(2.25rem, 1.5rem + 3.4vw, 4.75rem);
+  --text-h1--line-height: 1.02;
+  --text-h1--letter-spacing: -0.03em;
 
-  /* -- rhythm ------------------------------------------------------------ */
-  --spacing-section: clamp(5rem, 3.5rem + 6vw, 9.5rem);
-  --spacing-gutter: clamp(1.25rem, 0.7rem + 2.4vw, 3rem);
+  /* TEMPORARY aliases for components not yet moved to the new scale.
+     Removed in the accessibility & performance pass. */
+  --text-micro: var(--text-label);
+  --text-display-3: var(--text-h3);
+  --text-display-2: var(--text-h2);
+  --text-display-1: var(--text-h1);
+
+  /* -- space & layout (4px base; Tailwind's spacing scale covers the steps) */
+  --spacing-section: clamp(4rem, 2.5rem + 6vw, 8rem);
+  --spacing-gutter: clamp(1rem, 0.5rem + 2.2vw, 2.5rem);
+  --container-shell: 88rem;
+  --container-measure: 66ch;
+
+  --radius-xs: 2px;
 
   /* -- motion ------------------------------------------------------------ */
   --ease-editorial: cubic-bezier(0.22, 0.61, 0.36, 1);
-  --ease-exit: cubic-bezier(0.4, 0, 0.6, 1);
-
-  /* Grain overlay strength — the only "texture" in the system. Lower than a
-     warm palette wants: on cool neutrals the same noise reads as banding. */
-  --grain-opacity: 0.022;
+  --duration-ui: 200ms;
+  --duration-reveal: 600ms;
 }
 
-/* ---------------------------------------------------------------------------
- * Semantic layer. Components reference these, not the ramp, so light/dark and
- * any future palette swap resolve in one place.
- * ------------------------------------------------------------------------- */
+/* Semantic layer. Components use these names only, so the two themes
+   resolve in one place. */
 @theme inline {
   --color-paper: var(--paper);
   --color-paper-raised: var(--paper-raised);
@@ -94,57 +76,49 @@
   --color-ink-faint: var(--ink-faint);
   --color-rule: var(--rule);
   --color-rule-strong: var(--rule-strong);
+  --color-contour: var(--contour);
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
+  --color-accent-hover: var(--accent-hover);
   --color-accent-wash: var(--accent-wash);
+  --color-on-accent: var(--on-accent);
 }
 
+/* Light is the default; dark is opt-in through the header toggle. */
 :root {
   color-scheme: light;
 
-  --paper: var(--color-slate-50);
+  --paper: #f5f3ee;
   --paper-raised: #ffffff;
-  --paper-sunken: var(--color-slate-100);
-  --ink: var(--color-slate-950);
-  --ink-muted: var(--color-slate-700);
-  --ink-faint: var(--color-slate-600);
-  --rule: color-mix(in oklab, var(--color-slate-300) 55%, transparent);
-  --rule-strong: var(--color-slate-300);
-  --accent: var(--color-blue-500);
-  --accent-ink: var(--color-blue-600);
-  --accent-wash: color-mix(in oklab, var(--color-blue-500) 8%, transparent);
+  --paper-sunken: #ece9e2;
+  --ink: #15171a;
+  --ink-muted: #4a4f57;
+  --ink-faint: #646a73;
+  --rule: color-mix(in oklab, #15171a 12%, transparent);
+  --rule-strong: color-mix(in oklab, #15171a 24%, transparent);
+  --contour: color-mix(in oklab, #15171a 7%, transparent);
+  --accent: #b93f0e;
+  --accent-ink: #b93f0e;
+  --accent-hover: #9a330b;
+  --accent-wash: color-mix(in oklab, #b93f0e 8%, transparent);
+  --on-accent: #ffffff;
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  --paper: var(--color-slate-950);
-  --paper-raised: #161b22;
-  --paper-sunken: #090c10;
-  --ink: var(--color-slate-100);
-  --ink-muted: var(--color-slate-400);
-  --ink-faint: var(--color-slate-500);
-  --rule: color-mix(in oklab, var(--color-slate-800) 75%, transparent);
-  --rule-strong: var(--color-slate-800);
-  --accent: var(--color-blue-400);
-  --accent-ink: var(--color-blue-400);
-  --accent-wash: color-mix(in oklab, var(--color-blue-400) 12%, transparent);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    color-scheme: dark;
-
-    --paper: var(--color-slate-950);
-    --paper-raised: #161b22;
-    --paper-sunken: #090c10;
-    --ink: var(--color-slate-100);
-    --ink-muted: var(--color-slate-400);
-    --ink-faint: var(--color-slate-500);
-    --rule: color-mix(in oklab, var(--color-slate-800) 75%, transparent);
-    --rule-strong: var(--color-slate-800);
-    --accent: var(--color-blue-400);
-    --accent-ink: var(--color-blue-400);
-    --accent-wash: color-mix(in oklab, var(--color-blue-400) 12%, transparent);
-  }
+  --paper: #0f1113;
+  --paper-raised: #171a1d;
+  --paper-sunken: #0a0b0d;
+  --ink: #eceae4;
+  --ink-muted: #a9aeb5;
+  --ink-faint: #8c929a;
+  --rule: color-mix(in oklab, #eceae4 14%, transparent);
+  --rule-strong: color-mix(in oklab, #eceae4 26%, transparent);
+  --contour: color-mix(in oklab, #eceae4 9%, transparent);
+  --accent: #ff8a4c;
+  --accent-ink: #ff8a4c;
+  --accent-hover: #ffa877;
+  --accent-wash: color-mix(in oklab, #ff8a4c 12%, transparent);
+  --on-accent: #0f1113;
 }
