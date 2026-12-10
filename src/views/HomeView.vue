@@ -2,6 +2,7 @@
 import { defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import HeroSection from '@/components/HeroSection.vue'
+import ProofStrip from '@/components/ProofStrip.vue'
 import SelectedWork from '@/components/SelectedWork.vue'
 import { profile } from '@/content/profile'
 import { personJsonLd, useSeo } from '@/composables/useSeo'
@@ -61,6 +62,7 @@ useSeo(() => ({
 
 <template>
   <HeroSection />
+  <ProofStrip />
   <SelectedWork />
   <GithubSection v-if="stage >= 1" />
   <ResearchSection v-if="stage >= 2" />

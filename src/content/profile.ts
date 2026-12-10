@@ -6,27 +6,39 @@
 export const profile = {
   name: 'Meron Teshome',
   fullName: 'Meron Teshome Tadesse',
-  /* CV headline is "Senior Full-Stack Engineer | Frontend Team Lead". Kept as
-     written — the backend ownership on CCW is what makes it true, and it is a
-     stronger claim than "frontend engineer" for the same body of work. */
+  /* Matches the CV headline "Senior Full-Stack Engineer | Frontend Team Lead". */
   role: 'Senior Full-Stack Engineer & Frontend Team Lead',
   company: 'Nedamco Africa',
 
-  positioning:
-    'I lead frontend at Nedamco Africa from Addis Ababa — and own the parts of the stack most frontend leads hand off: the authorization layer, the geospatial API, and the design system underneath it all.',
-
-  /** One-line stack summary for the hero — the first thing a recruiter scans. */
-  heroStack: ['Vue 3', 'TypeScript', 'React / Next.js', 'Django / DRF', 'Azure'],
-
-  /** Hero availability line. Keep in sync with what you tell recruiters. */
-  availability: {
-    roles: ['Senior Full-Stack', 'Senior Frontend', 'Frontend Team Lead'],
-    relocation: ['Canada', 'the UK', 'Germany', 'the Netherlands'],
+  /* Hero copy, approved Dec 2026. The authorisation layer and geospatial
+     API on CCW were team-owned, so the hero claims only the frontend rebuild. */
+  hero: {
+    eyebrow: ['Addis Ababa', 'EAT (UTC+3)', 'Open to remote & relocation'],
+    headline: 'Frontend team lead and full-stack engineer for data-heavy web platforms.',
+    support:
+      'I lead frontend at Nedamco Africa, rebuilding the platform for a water and climate digital twin modelled on Harar. Before that I built Next.js platforms for 50,000+ monthly users. I hold five active Azure certifications, two at Expert level.',
   },
 
-  /* Served from /public. The hero shows "Download CV" only when this file is
-     present at build time (see vite.config.ts → __CV_AVAILABLE__); otherwise it
-     falls back to a mailto asking for the CV, so the link can never 404.
+  /** Used as the home meta description and in the case-study footer. */
+  positioning:
+    'Frontend team lead and full-stack engineer for data-heavy web platforms: a water and climate digital twin, Next.js platforms for 50,000+ monthly users, five active Azure certifications.',
+
+  availability: {
+    roles: ['Senior Full-Stack', 'Frontend Team Lead'],
+    relocation: ['Canada', 'the UK', 'Germany', 'the Netherlands'],
+    line: 'Open to remote roles, or relocation to Canada, the UK, Germany or the Netherlands.',
+  },
+
+  /* Working hours. Facts only: never promise Pacific-time hours.
+     CET/CEST is UTC+1/+2 (1–2 h behind EAT); US Eastern is UTC−5/−4 (7–8 h). */
+  hours: {
+    zone: 'EAT (UTC+3)',
+    core: '09:00–17:00 EAT',
+    europe: 'Central Europe is 1–2 hours behind, so my core hours cover most of the European working day.',
+    usEast: 'US Eastern is 7–8 hours behind. I’m flexible into the evening to overlap with their mornings.',
+  },
+
+  /* Served from /public; the Download CV buttons always link here.
      The PDF is public to anyone (and to scrapers): keep the phone number out
      of it, and keep its headline and certification count in step with the
      site when you replace it. */
@@ -34,7 +46,7 @@ export const profile = {
 
   /** Home-page meta description (≤160 chars). Mirrored in index.html. */
   seoDescription:
-    'Senior Full-Stack Engineer & Frontend Team Lead at Nedamco Africa — Vue 3, TypeScript, Next.js, Django/DRF and Azure. Open to remote roles or relocation.',
+    'Senior Full-Stack Engineer & Frontend Team Lead at Nedamco Africa. Vue 3, TypeScript, Next.js, Azure. Open to remote roles or relocation.',
 
   /** Short mono tag beside the name in the header (desktop only). */
   headerTag: 'Frontend Team Lead · Full-Stack',
@@ -81,6 +93,16 @@ export const profile = {
      public/sitemap.xml and public/robots.txt (grep for the old origin). */
   siteUrl: 'https://meron-dev-portfolio.vercel.app',
 } as const
+
+/** Proof strip under the hero. Every number is already stated elsewhere:
+    4+ years (since the Apr 2022 internship), 50,000+ MAU and +15% (Shega,
+    CV), two Expert certifications (certifications.ts). */
+export const proof = [
+  { value: '4+ years', label: 'Shipping production software' },
+  { value: '50,000+', label: 'Monthly active users on Shega platforms' },
+  { value: '+15%', label: 'Engagement on the real-time exchange-rate tool' },
+  { value: '2× Azure Expert', label: 'Solutions Architect · DevOps Engineer' },
+] as const
 
 /* ---------------------------------------------------------------------------
  * Of the featured repos, only frameline carries a description on GitHub, so

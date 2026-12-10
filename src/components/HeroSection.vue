@@ -1,97 +1,61 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { RouterLink } from 'vue-router'
+import ContourField from '@/components/ContourField.vue'
 import { profile } from '@/content/profile'
-import { useParallax } from '@/composables/useMotion'
 
-const drift = ref<HTMLElement | null>(null)
-
-useParallax(drift, { distance: 60, scrub: 0.8 })
-
-/* Recruiter-first: the hero must answer "what role, what stack, are they
-   available, how do I get the CV" without a scroll. */
-const cvAvailable = __CV_AVAILABLE__
-const cvRequestHref = `mailto:${profile.email}?subject=${encodeURIComponent('CV request')}`
-const emailHref = `mailto:${profile.email}`
-
-const list = (items: readonly string[]): string =>
-  items.length < 2
-    ? (items[0] ?? '')
-    : `${items.slice(0, -1).join(', ')} or ${items[items.length - 1]}`
-
-const availabilityRoles = list(profile.availability.roles)
-const availabilityPlaces = list(profile.availability.relocation)
+/* Hyphenated compounds ("full-stack", "data-heavy") must not break at the
+   hyphen in a display-size headline: split them out as nowrap spans. */
+const headlineParts = profile.hero.headline
+  .split(/(\S+-\S+)/)
+  .filter(Boolean)
+  .map((text) => ({ text, keep: /\S-\S/.test(text) }))
 </script>
 
 <template>
-  <section
-    class="relative overflow-hidden pt-10 pb-section sm:pt-20"
-    aria-labelledby="hero-heading"
-  >
-    <!-- Decorative rule field. Transform-only parallax, no shadows, no gradient
-         wash — the depth comes from type scale and whitespace instead. -->
-    <div
-      ref="drift"
-      aria-hidden="true"
-      class="pointer-events-none absolute -top-24 right-[-12%] hidden h-[46rem] w-[46rem] md:block"
-      data-parallax
-    >
-      <svg viewBox="0 0 600 600" class="size-full opacity-[0.55]" fill="none">
-        <g stroke="var(--rule-strong)" stroke-width="0.75">
-          <circle v-for="i in 9" :key="i" cx="300" cy="300" :r="30 + i * 30" />
-        </g>
-        <circle cx="300" cy="300" r="4" fill="var(--accent)" />
-      </svg>
-    </div>
+  <section class="relative overflow-hidden" aria-labelledby="hero-heading">
+    <!-- Contours: behind the copy on mobile (faint, top right), in their own
+         columns from md up. Absolutely positioned and sized by the section,
+         so they can never shift layout. -->
+    <ContourField
+      :coordinates="profile.coordinates"
+      class="absolute top-0 -right-40 h-[26rem] w-[34rem] opacity-50 md:-right-16 md:h-full md:w-[56%] md:opacity-100"
+    />
 
-    <div class="shell relative">
-      <p data-hero-meta class="eyebrow mb-6 sm:mb-10">
-        {{ profile.location }} &nbsp;·&nbsp; {{ profile.remoteContext }}
-      </p>
-
-      <h1 id="hero-heading" class="text-display-1 max-w-[14ch]">
-        <span data-hero-line class="block" style="--i: 0">Meron</span>
-        <span data-hero-line class="block" style="--i: 1">Teshome</span>
-        <span class="sr-only">, {{ profile.role }}</span>
-      </h1>
-
-      <div
-        data-hero-rule
-        aria-hidden="true"
-        class="mt-7 mb-7 h-px w-full origin-left bg-rule sm:mt-12 sm:mb-12"
-      ></div>
-
-      <div class="grid gap-8 md:grid-cols-12 md:gap-8">
-        <div class="md:col-span-6">
-          <p data-hero-line class="font-display text-display-3" style="--i: 2" aria-hidden="true">
-            {{ profile.role }}
+    <div class="shell relative pt-12 pb-14 sm:pt-16 sm:pb-20 lg:pt-20 lg:pb-24">
+      <div class="grid grid-cols-4 gap-x-gutter md:grid-cols-12">
+        <div class="col-span-4 md:col-span-9 lg:col-span-8">
+          <p class="label mb-6 sm:mb-8" data-hero-line style="--i: 0">
+            <template v-for="(item, i) in profile.hero.eyebrow" :key="item">
+              <span v-if="i > 0" aria-hidden="true"> · </span>
+              <span :class="i === profile.hero.eyebrow.length - 1 ? 'text-accent-ink' : ''">{{ item }}</span>
+            </template>
           </p>
 
-          <p data-hero-line class="text-small mt-3 text-balance text-ink-muted" style="--i: 3">
-            <span class="sr-only">Core stack: </span>{{ profile.heroStack.join(' · ') }}
+          <h1 id="hero-heading" class="text-h1 max-w-[19ch]" data-hero-line style="--i: 1">
+            <template v-for="(part, i) in headlineParts" :key="i">
+              <span v-if="part.keep" class="whitespace-nowrap">{{ part.text }}</span>
+              <template v-else>{{ part.text }}</template>
+            </template>
+          </h1>
+
+          <p class="text-lead measure mt-6 text-ink-muted sm:mt-8" data-hero-line style="--i: 2">
+            {{ profile.hero.support }}
           </p>
 
-          <!-- Availability: stated plainly, not hidden in the contact section. -->
           <p
-            data-hero-meta
-            class="text-small mt-6 flex items-start gap-2.5 rounded-sm border border-rule bg-paper-raised px-4 py-3 text-ink-muted"
+            class="text-small mt-6 flex items-start gap-2.5 text-ink"
+            data-hero-line
+            style="--i: 3"
           >
-            <span
-              aria-hidden="true"
-              class="mt-[0.45rem] size-2 shrink-0 rounded-full bg-accent"
-            ></span>
-            <span>
-              <strong class="font-medium text-ink">Open to {{ availabilityRoles }} roles</strong>
-              — remote, or relocation to {{ availabilityPlaces }}.
-            </span>
+            <span aria-hidden="true" class="mt-[0.5rem] size-1.5 shrink-0 bg-accent"></span>
+            <span>{{ profile.availability.line }}</span>
           </p>
 
-          <div data-hero-meta class="mt-6 flex flex-wrap items-center gap-3">
-            <a
-              v-if="cvAvailable"
-              :href="profile.cvPath"
-              download
-              class="btn btn-primary"
-            >
+          <div class="mt-8 flex flex-wrap items-center gap-3" data-hero-line style="--i: 4">
+            <a :href="`mailto:${profile.email}`" class="btn btn-primary">
+              Email me<span class="sr-only"> at {{ profile.email }}</span>
+            </a>
+            <a :href="profile.cvPath" download class="btn btn-secondary">
               <svg viewBox="0 0 16 16" class="size-4" aria-hidden="true" fill="none">
                 <path
                   d="M8 2v8m0 0L4.75 6.75M8 10l3.25-3.25M3 13.5h10"
@@ -101,38 +65,15 @@ const availabilityPlaces = list(profile.availability.relocation)
                   stroke-linejoin="round"
                 />
               </svg>
-              Download CV <span class="sr-only">(PDF)</span>
+              Download CV<span class="sr-only"> (PDF)</span>
             </a>
-            <a v-else :href="cvRequestHref" class="btn btn-primary">Request my CV</a>
-
-            <a :href="emailHref" class="btn btn-secondary">
-              Email me
-              <span class="sr-only">at {{ profile.email }}</span>
-            </a>
-          </div>
-        </div>
-
-        <div class="md:col-span-6 md:col-start-7">
-          <p data-hero-line class="text-lead text-ink-muted" style="--i: 2">
-            {{ profile.positioning }}
-          </p>
-
-          <div class="mt-6 flex flex-wrap items-center gap-x-8 gap-y-3">
-            <a href="#work" class="link-rule text-small font-medium text-accent-ink" data-static>
-              Selected work
-            </a>
-            <a href="#research" class="link-rule text-small text-ink-muted hover:text-ink">
-              AES research
-            </a>
-            <a
-              v-if="profile.linkedinUrl"
-              :href="profile.linkedinUrl"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="link-rule text-small text-ink-muted hover:text-ink"
+            <RouterLink
+              :to="{ path: '/', hash: '#work' }"
+              class="link-rule text-small inline-flex sm:ml-2 min-h-11 items-center gap-1.5 font-medium text-accent-ink"
             >
-              LinkedIn <span class="sr-only">(opens in a new tab)</span>
-            </a>
+              View work
+              <span aria-hidden="true">→</span>
+            </RouterLink>
           </div>
         </div>
       </div>
@@ -141,41 +82,19 @@ const availabilityPlaces = list(profile.availability.relocation)
 </template>
 
 <style scoped>
-/* Intro runs in CSS, not GSAP: it starts at first paint, so text is never
-   painted, hidden by a late-loading script, then faded back in — which both
-   flashed on slow connections and pushed LCP out. Wrapped in no-preference,
-   so reduced motion (including a mid-session switch) gets a static hero. */
+/* Entrance runs in CSS from first paint (not GSAP), so text is never painted,
+   hidden by a late script and faded back in. Reduced motion: static. */
 @media (prefers-reduced-motion: no-preference) {
   [data-hero-line] {
-    animation: hero-rise 0.8s var(--ease-editorial) both;
-    animation-delay: calc(var(--i, 0) * 70ms);
-  }
-
-  [data-hero-rule] {
-    animation: hero-rule 0.9s var(--ease-editorial) 0.2s both;
-  }
-
-  [data-hero-meta] {
-    animation: hero-fade 0.7s var(--ease-editorial) 0.3s both;
+    animation: hero-rise 0.7s var(--ease-editorial) both;
+    animation-delay: calc(var(--i, 0) * 60ms);
   }
 }
 
 @keyframes hero-rise {
   from {
     opacity: 0;
-    transform: translateY(18px);
-  }
-}
-
-@keyframes hero-rule {
-  from {
-    transform: scaleX(0);
-  }
-}
-
-@keyframes hero-fade {
-  from {
-    opacity: 0;
+    transform: translateY(12px);
   }
 }
 </style>

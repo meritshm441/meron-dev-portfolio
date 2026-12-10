@@ -1,14 +1,7 @@
-import { existsSync } from 'node:fs'
 import { fileURLToPath, URL } from 'node:url'
 import { defineConfig, type Plugin } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
-
-// The hero's "Download CV" link is only rendered when the PDF actually ships,
-// so a missing file degrades to an email request instead of a 404.
-const cvAvailable = existsSync(
-  fileURLToPath(new URL('./public/Meron-Teshome-Tadesse-CV.pdf', import.meta.url)),
-)
 
 /* Fonts are otherwise discovered only after main.css is parsed. Preloading
    the two latin files the hero renders with (Inter body, Space Grotesk
@@ -40,9 +33,6 @@ function preloadHeroFonts(): Plugin {
 }
 
 export default defineConfig({
-  define: {
-    __CV_AVAILABLE__: JSON.stringify(cvAvailable),
-  },
   plugins: [vue(), tailwindcss(), preloadHeroFonts()],
   resolve: {
     alias: {
