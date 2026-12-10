@@ -1,8 +1,10 @@
-import { onMounted, onBeforeUnmount, ref, type Ref } from 'vue'
+import { onMounted, onBeforeUnmount, type Ref } from 'vue'
 import { loadGsap, onReducedMotion, prefersReducedMotion } from '@/lib/gsap'
 
 /* ---------------------------------------------------------------------------
- * Motion composables. Three rules hold across all of them:
+ * Motion: GSAP is used for one thing only, section reveals. (The hero
+ * contour draw is CSS in ContourField.vue so it runs at first paint without
+ * putting GSAP on the critical path.) Rules:
  *
  *  1. Transform and opacity only — never a property that triggers layout.
  *  2. Reduced motion short-circuits before GSAP is even fetched.
@@ -31,7 +33,7 @@ export function useReveal(
   target: Ref<HTMLElement | null>,
   options: { stagger?: number; y?: number; start?: string; duration?: number } = {},
 ): void {
-  const { stagger = 0.08, y = 18, start = 'top 82%', duration = 0.75 } = options
+  const { stagger = 0.06, y = 12, start = 'top 85%', duration = 0.6 } = options
   let cleanup: Cleanup | null = null
 
   onMounted(async () => {
@@ -83,70 +85,4 @@ export function useReveal(
   })
 
   onBeforeUnmount(() => cleanup?.())
-}
-
-/**
- * Scroll-linked parallax. `scrub` ties progress to scroll position rather than
- * to time, so it tracks the user's input exactly and costs one transform per
- * frame.
- */
-export function useParallax(
-  target: Ref<HTMLElement | null>,
-  options: { distance?: number; scrub?: number } = {},
-): void {
-  const { distance = 80, scrub = 0.6 } = options
-  let cleanup: Cleanup | null = null
-
-  onMounted(async () => {
-    const el = target.value
-    if (!el || prefersReducedMotion()) return
-
-    // Parallax on a small viewport costs frames and buys nothing — the travel
-    // distance is a fraction of the screen height.
-    if (window.matchMedia('(max-width: 767px)').matches) return
-
-    const { gsap } = await loadGsap()
-    if (!target.value) return
-
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        el,
-        { yPercent: 0 },
-        {
-          yPercent: -(distance / 10),
-          ease: 'none',
-          scrollTrigger: {
-            trigger: el,
-            start: 'top bottom',
-            end: 'bottom top',
-            scrub,
-            invalidateOnRefresh: true,
-          },
-        },
-      )
-    }, el)
-
-    const stopListening = onReducedMotion(() => ctx.revert())
-    cleanup = () => {
-      stopListening()
-      ctx.revert()
-    }
-  })
-
-  onBeforeUnmount(() => cleanup?.())
-}
-
-/** Reactive reduced-motion flag for components that need to branch in markup. */
-export function useReducedMotion(): Ref<boolean> {
-  const reduced = ref(true)
-
-  onMounted(() => {
-    const query = window.matchMedia('(prefers-reduced-motion: reduce)')
-    reduced.value = query.matches
-    const onChange = (e: MediaQueryListEvent) => (reduced.value = e.matches)
-    query.addEventListener('change', onChange)
-    onBeforeUnmount(() => query.removeEventListener('change', onChange))
-  })
-
-  return reduced
 }
