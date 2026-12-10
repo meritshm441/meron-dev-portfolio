@@ -36,14 +36,15 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" v
     Senior Full-Stack Engineer &amp; Frontend Team Lead
   </text>
 
-  <text x="90" y="478" font-family="Inter, Helvetica, Arial, sans-serif" font-size="25" fill="${MUTED}">
-    Vue 3 · Next.js · Azure AD authorization · Mapbox geospatial
-  </text>
-  <text x="90" y="516" font-family="Inter, Helvetica, Arial, sans-serif" font-size="25" fill="${MUTED}">
-    Token-based design systems
+  <text x="90" y="474" font-family="Inter, Helvetica, Arial, sans-serif" font-size="25" fill="${MUTED}">
+    Vue 3 · TypeScript · Next.js · Django/DRF · Azure
   </text>
 
-  <rect x="90" y="556" width="54" height="3" fill="${ACCENT}"/>
+  <circle cx="99" cy="533" r="7" fill="${ACCENT}"/>
+  <text x="118" y="542" font-family="Inter, Helvetica, Arial, sans-serif" font-size="25" fill="${INK}">
+    Open to remote roles or relocation
+  </text>
+
 </svg>`
 
 await mkdir(dirname(out), { recursive: true })

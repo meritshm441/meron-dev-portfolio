@@ -17,7 +17,7 @@ const ContactSection = defineAsyncComponent(() => import('@/components/ContactSe
 
 useSeo(() => ({
   title: `${profile.name} — ${profile.role}`,
-  description: profile.positioning,
+  description: profile.seoDescription,
   path: '/',
   type: 'profile',
   jsonLd: personJsonLd(),

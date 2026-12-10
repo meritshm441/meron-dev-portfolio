@@ -30,11 +30,15 @@ export const profile = {
      NEEDS-INPUT: drop your current CV at public/Meron-Teshome-Tadesse-CV.pdf. */
   cvPath: '/Meron-Teshome-Tadesse-CV.pdf',
 
+  /** Home-page meta description (≤160 chars). Mirrored in index.html. */
+  seoDescription:
+    'Senior Full-Stack Engineer & Frontend Team Lead at Nedamco Africa — Vue 3, TypeScript, Next.js, Django/DRF and Azure. Open to remote roles or relocation.',
+
   location: 'Addis Ababa, Ethiopia',
   remoteContext: 'Nedamco Africa · Netherlands-HQ',
   email: 'meritshm9@gmail.com',
   githubUsername: 'meritshm441',
-  linkedinUrl: 'https://linkedin.com/in/meron-teshome-74bbb2215',
+  linkedinUrl: 'https://www.linkedin.com/in/meron-teshome-74bbb2215',
 
   /* GitHub's REST API does not expose pinned repos, and star count is not a
      useful ranking signal on this account. So featuring is explicit, and it

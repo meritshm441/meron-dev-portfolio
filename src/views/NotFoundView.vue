@@ -7,6 +7,7 @@ useSeo(() => ({
   title: `Not found — ${profile.name}`,
   description: 'This page does not exist.',
   path: '/404',
+  noindex: true,
 }))
 </script>
 

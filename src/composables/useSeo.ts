@@ -1,5 +1,6 @@
 import { onBeforeUnmount, watchEffect } from 'vue'
 import { profile } from '@/content/profile'
+import { certifications } from '@/content/certifications'
 
 /* ---------------------------------------------------------------------------
  * Head management without a dependency. index.html carries the defaults so a
@@ -15,6 +16,8 @@ export interface SeoInput {
   type?: 'website' | 'article' | 'profile'
   /** Structured data for this route. Injected and removed with the route. */
   jsonLd?: Record<string, unknown>
+  /** Keep this route out of search results (404s). */
+  noindex?: boolean
 }
 
 function setMeta(selector: string, attr: 'name' | 'property', key: string, content: string): void {
@@ -41,9 +44,10 @@ const JSON_LD_ID = 'route-json-ld'
 
 export function useSeo(input: () => SeoInput): void {
   watchEffect(() => {
-    const { title, description, path, type = 'website', jsonLd } = input()
+    const { title, description, path, type = 'website', jsonLd, noindex = false } = input()
     const url = `${profile.siteUrl}${path}`
     const image = `${profile.siteUrl}/og.png`
+    const imageAlt = `${profile.name} — ${profile.role}`
 
     document.title = title
 
@@ -55,7 +59,11 @@ export function useSeo(input: () => SeoInput): void {
     setMeta('meta[property="og:image"]', 'property', 'og:image', image)
     setMeta('meta[name="twitter:title"]', 'name', 'twitter:title', title)
     setMeta('meta[name="twitter:description"]', 'name', 'twitter:description', description)
+    setMeta('meta[property="og:image:alt"]', 'property', 'og:image:alt', imageAlt)
+    setMeta('meta[name="twitter:card"]', 'name', 'twitter:card', 'summary_large_image')
     setMeta('meta[name="twitter:image"]', 'name', 'twitter:image', image)
+    setMeta('meta[name="twitter:image:alt"]', 'name', 'twitter:image:alt', imageAlt)
+    setMeta('meta[name="robots"]', 'name', 'robots', noindex ? 'noindex, follow' : 'index, follow')
     setLink('canonical', url)
 
     document.getElementById(JSON_LD_ID)?.remove()
@@ -86,6 +94,7 @@ export function personJsonLd(): Record<string, unknown> {
     jobTitle: profile.role,
     email: `mailto:${profile.email}`,
     url: profile.siteUrl,
+    image: `${profile.siteUrl}/og.png`,
     worksFor: { '@type': 'Organization', name: profile.company },
     alumniOf: {
       '@type': 'CollegeOrUniversity',
@@ -109,12 +118,13 @@ export function personJsonLd(): Record<string, unknown> {
       'Django REST Framework',
       'Spring Boot',
     ],
-    hasCredential: {
+    hasCredential: certifications.map((cert) => ({
       '@type': 'EducationalOccupationalCredential',
       credentialCategory: 'certification',
-      name: 'Microsoft Certified — Azure (DevOps Engineer Expert, Solutions Architect Expert, and associate-level certifications)',
+      name: cert.name,
       recognizedBy: { '@type': 'Organization', name: 'Microsoft' },
-    },
+      ...(cert.credentialUrl ? { url: cert.credentialUrl } : {}),
+    })),
     ...(sameAs.length ? { sameAs } : {}),
   }
 }

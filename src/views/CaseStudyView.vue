@@ -28,6 +28,7 @@ useSeo(() => {
       title: `Not found — ${profile.name}`,
       description: 'This case study does not exist.',
       path: `/work/${props.slug}`,
+      noindex: true,
     }
   }
   return {
