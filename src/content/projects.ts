@@ -242,7 +242,7 @@ export const projects: CaseStudy[] = [
     slug: 'shega-platform',
     title: 'Shega Media & DFS Ethiopia',
     context: 'Nedamco Africa · outsourced to Shega Media and Technology',
-    year: 'Sep 2023 — Mar 2025',
+    year: 'Nov 2023 — Mar 2025',
     positioning:
       'Next.js platforms serving 50,000+ monthly active users at sub-2s loads, including a real-time exchange-rate tool that lifted engagement 15%.',
     role: 'Software Engineer — SEO-critical frontend, real-time data delivery, accessible component library and authentication across four backends.',
