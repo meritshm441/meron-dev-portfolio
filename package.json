@@ -15,9 +15,8 @@
     "snapshot:repos": "node scripts/snapshot-repos.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/fraunces": "^5.2.5",
     "@fontsource-variable/inter": "^5.2.5",
-    "@fontsource-variable/jetbrains-mono": "^5.3.1",
-    "@fontsource-variable/space-grotesk": "^5.3.1",
     "gsap": "^3.13.0",
     "vue": "^3.5.13",
     "vue-router": "^4.5.0"
