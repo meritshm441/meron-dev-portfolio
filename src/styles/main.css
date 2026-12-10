@@ -112,6 +112,42 @@
   .link-rule[data-static]::after {
     --rule-scale: 1;
   }
+
+  /* Call-to-action buttons. Only used where an action is the point (hero CV
+     and email); everywhere else text links carry navigation. 44px tall to
+     clear WCAG 2.5.8 target size comfortably. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.625rem 1.25rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    font-size: var(--text-small);
+    font-weight: 500;
+    line-height: 1.2;
+    text-decoration: none;
+    transition:
+      background-color 0.3s var(--ease-editorial),
+      border-color 0.3s var(--ease-editorial),
+      color 0.3s var(--ease-editorial);
+  }
+  .btn-primary {
+    background: var(--accent-ink);
+    color: var(--paper);
+  }
+  .btn-primary:hover {
+    background: var(--ink);
+  }
+  .btn-secondary {
+    border-color: var(--rule-strong);
+    color: var(--ink);
+  }
+  .btn-secondary:hover {
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
 }
 
 @layer utilities {

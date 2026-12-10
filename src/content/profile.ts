@@ -15,6 +15,21 @@ export const profile = {
   positioning:
     'I lead frontend at Nedamco Africa from Addis Ababa — and own the parts of the stack most frontend leads hand off: the authorization layer, the geospatial API, and the design system underneath it all.',
 
+  /** One-line stack summary for the hero — the first thing a recruiter scans. */
+  heroStack: ['Vue 3', 'TypeScript', 'React / Next.js', 'Django / DRF', 'Azure'],
+
+  /** Hero availability line. Keep in sync with what you tell recruiters. */
+  availability: {
+    roles: ['Senior Full-Stack', 'Senior Frontend', 'Frontend Team Lead'],
+    relocation: ['Canada', 'the UK', 'Germany', 'the Netherlands'],
+  },
+
+  /* Served from /public. The hero shows "Download CV" only when this file is
+     present at build time (see vite.config.ts → __CV_AVAILABLE__); otherwise it
+     falls back to a mailto asking for the CV, so the link can never 404.
+     NEEDS-INPUT: drop your current CV at public/Meron-Teshome-Tadesse-CV.pdf. */
+  cvPath: '/Meron-Teshome-Tadesse-CV.pdf',
+
   location: 'Addis Ababa, Ethiopia',
   remoteContext: 'Nedamco Africa · Netherlands-HQ',
   email: 'meritshm9@gmail.com',
