@@ -34,3 +34,18 @@ export function prefersReducedMotion(): boolean {
   if (typeof window === 'undefined' || !window.matchMedia) return true
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
+
+/**
+ * Calls `onReduce` if the visitor switches reduced motion ON after an
+ * animation has started (OS setting changed mid-session). Returns an
+ * unsubscribe function.
+ */
+export function onReducedMotion(onReduce: () => void): () => void {
+  if (typeof window === 'undefined' || !window.matchMedia) return () => {}
+  const query = window.matchMedia('(prefers-reduced-motion: reduce)')
+  const listener = (e: MediaQueryListEvent) => {
+    if (e.matches) onReduce()
+  }
+  query.addEventListener('change', listener)
+  return () => query.removeEventListener('change', listener)
+}

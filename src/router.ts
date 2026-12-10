@@ -26,7 +26,11 @@ export const router = createRouter({
   routes,
   scrollBehavior(to, _from, savedPosition) {
     if (savedPosition) return savedPosition
-    if (to.hash) return { el: to.hash, behavior: 'smooth' }
+    if (to.hash) {
+      // JS-driven smooth scrolling ignores the CSS reduced-motion override.
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      return { el: to.hash, behavior: reduce ? 'auto' : 'smooth' }
+    }
     return { top: 0 }
   },
 })

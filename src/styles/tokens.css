@@ -23,8 +23,8 @@
   --color-slate-200: #dde2e8;
   --color-slate-300: #c3cbd6;
   --color-slate-400: #97a2b2; /* dark: ink-muted   — 7.3:1 on paper */
-  --color-slate-500: #7a8698; /* dark: ink-faint   — 5.1:1 on paper */
-  --color-slate-600: #64707f; /* light: ink-faint  — 4.7:1 on paper */
+  --color-slate-500: #8290a2; /* dark: ink-faint   — 5.8:1 on paper, 4.9:1 on accent-wash */
+  --color-slate-600: #5d6977; /* light: ink-faint  — 5.3:1 on paper, 4.8:1 on accent-wash */
   --color-slate-700: #4d5866; /* light: ink-muted  — 6.8:1 on paper */
   --color-slate-800: #343d4b;
   --color-slate-900: #1f2530;

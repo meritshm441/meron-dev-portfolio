@@ -12,7 +12,7 @@ defineProps<{ project: CaseStudy; index: number }>()
   >
     <RouterLink
       :to="`/work/${project.slug}`"
-      class="block py-9 outline-none sm:py-12"
+      class="block py-9 sm:py-12"
       :aria-label="`${project.title} — read the case study`"
     >
       <div class="grid gap-x-8 gap-y-5 md:grid-cols-12">

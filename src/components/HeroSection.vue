@@ -1,12 +1,10 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { profile } from '@/content/profile'
-import { useHeroIntro, useParallax } from '@/composables/useMotion'
+import { useParallax } from '@/composables/useMotion'
 
-const root = ref<HTMLElement | null>(null)
 const drift = ref<HTMLElement | null>(null)
 
-useHeroIntro(root)
 useParallax(drift, { distance: 60, scrub: 0.8 })
 
 /* Recruiter-first: the hero must answer "what role, what stack, are they
@@ -26,7 +24,6 @@ const availabilityPlaces = list(profile.availability.relocation)
 
 <template>
   <section
-    ref="root"
     class="relative overflow-hidden pt-10 pb-section sm:pt-20"
     aria-labelledby="hero-heading"
   >
@@ -52,8 +49,8 @@ const availabilityPlaces = list(profile.availability.relocation)
       </p>
 
       <h1 id="hero-heading" class="text-display-1 max-w-[14ch]">
-        <span data-hero-line class="block">Meron</span>
-        <span data-hero-line class="block">Teshome</span>
+        <span data-hero-line class="block" style="--i: 0">Meron</span>
+        <span data-hero-line class="block" style="--i: 1">Teshome</span>
         <span class="sr-only">, {{ profile.role }}</span>
       </h1>
 
@@ -65,11 +62,11 @@ const availabilityPlaces = list(profile.availability.relocation)
 
       <div class="grid gap-8 md:grid-cols-12 md:gap-8">
         <div class="md:col-span-6">
-          <p data-hero-line class="font-display text-display-3" aria-hidden="true">
+          <p data-hero-line class="font-display text-display-3" style="--i: 2" aria-hidden="true">
             {{ profile.role }}
           </p>
 
-          <p data-hero-line class="text-small mt-3 text-balance text-ink-muted">
+          <p data-hero-line class="text-small mt-3 text-balance text-ink-muted" style="--i: 3">
             <span class="sr-only">Core stack: </span>{{ profile.heroStack.join(' · ') }}
           </p>
 
@@ -116,7 +113,7 @@ const availabilityPlaces = list(profile.availability.relocation)
         </div>
 
         <div class="md:col-span-6 md:col-start-7">
-          <p data-hero-line class="text-lead text-ink-muted">
+          <p data-hero-line class="text-lead text-ink-muted" style="--i: 2">
             {{ profile.positioning }}
           </p>
 
@@ -142,3 +139,43 @@ const availabilityPlaces = list(profile.availability.relocation)
     </div>
   </section>
 </template>
+
+<style scoped>
+/* Intro runs in CSS, not GSAP: it starts at first paint, so text is never
+   painted, hidden by a late-loading script, then faded back in — which both
+   flashed on slow connections and pushed LCP out. Wrapped in no-preference,
+   so reduced motion (including a mid-session switch) gets a static hero. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-hero-line] {
+    animation: hero-rise 0.8s var(--ease-editorial) both;
+    animation-delay: calc(var(--i, 0) * 70ms);
+  }
+
+  [data-hero-rule] {
+    animation: hero-rule 0.9s var(--ease-editorial) 0.2s both;
+  }
+
+  [data-hero-meta] {
+    animation: hero-fade 0.7s var(--ease-editorial) 0.3s both;
+  }
+}
+
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+@keyframes hero-rule {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes hero-fade {
+  from {
+    opacity: 0;
+  }
+}
+</style>
