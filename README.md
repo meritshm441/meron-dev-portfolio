@@ -30,22 +30,32 @@ and the section's status chip and framing switch automatically.
 
 ### Still needs your input
 
+Every open item is marked `NEEDS-INPUT` in the code (`grep -rn NEEDS-INPUT src public index.html`).
+
 | What | Where | Current behaviour |
 | --- | --- | --- |
-| Canonical domain | `profile.ts` → `siteUrl`, `index.html`, `public/sitemap.xml` | Points at `meronteshome.dev` |
-| The 7th certification | `certifications.ts` | Strip states **6** — the count your CV actually names. See the note in that file |
+| CV PDF | `public/Meron-Teshome-Tadesse-CV.pdf` | Hero shows "Request my CV" (mailto) until the file exists; "Download CV" appears automatically on the next build |
+| Repo descriptions / boilerplate READMEs | GitHub, or `profile.ts` → `repoNotes` | Only `frameline` has a description; the list of boilerplate repos is in `profile.ts` above `featuredRepos` |
+| Frameline role framing | `projects.ts` → `frameline.role` | Neutral wording; decide whether to mention AI-assisted development |
+| Data Engineer Associate | `certifications.ts` | Removed — not among the 5 confirmed active certifications |
+| Trainee "six certifications" | `profile.ts` → `timeline` | Count dropped until it matches LinkedIn |
 | NIB-CRMS repo link | `projects.ts` → `nib-crms.links.repo` | Not on `github.com/meritshm441`; shows "link available on request" |
-| Repo descriptions | GitHub, or `profile.ts` → `repoNotes` | 25 of 30 repos have none, so those cards render without a blurb |
-| Featured repo order | `profile.ts` → `featuredRepos` | My picks from your 30 public repos — curate these |
 | Credential URLs | `certifications.ts` → `credentialUrl` | Chips are non-clickable text |
+| AES write-up / repo | `research.ts` | Status note shown instead of links |
+| Custom domain | `profile.ts` → `siteUrl`, `index.html`, `public/sitemap.xml`, `public/robots.txt` | `https://meron-dev-portfolio.vercel.app` |
 
-### The certification discrepancy
+### Certifications
 
-Your CV is internally inconsistent: the summary says 7 certifications, the
-trainee bullet says 6, and the list names 5. The site states **6** (the 5 named
-plus the Data Engineer Associate you mentioned separately) because that is the
-number backed by an actual name. Raise `totalActiveCertifications` and add the
-missing entry once you confirm it.
+The site states **5** active certifications — Azure Solutions Architect Expert,
+DevOps Engineer Expert, Azure Security Engineer Associate, Azure Developer
+Associate and Azure Administrator Associate. Older CV versions mention 6 or 7;
+add an entry and raise `totalActiveCertifications` only once it is confirmed.
+
+### Featured repositories
+
+`profile.featuredRepos` is a strict **allowlist**: only those repos render as
+cards, in that order, with no recency padding — so coursework or code you did
+not write cannot appear by accident.
 
 ### Refreshing the GitHub fallback
 
@@ -58,8 +68,6 @@ periodically, or add it to your deploy pipeline before `npm run build`.
 
 Featuring is explicit rather than star-ranked: your repos are all at 0 stars, so
 ranking by stars would just surface whatever has been public longest.
-`profile.featuredRepos` names what comes first; everything else falls back to
-most recent push.
 
 ---
 
@@ -75,8 +83,8 @@ aliases rather than a search across every template. Dark mode reassigns those
 same aliases at the root; there is no second stylesheet.
 
 **Palette: cool graphite with one electric blue.** Every text pair clears WCAG
-AA — `ink-muted` 6.8:1 and `ink-faint` 4.7:1 on light paper, 7.3:1 and 5.1:1 on
-dark; `accent-ink` (`#0f5bd1` / `#4f9cf9`) is the variant used wherever the
+AA on every surface they sit on (paper, raised, sunken and accent-wash) —
+`ink-faint`, the weakest, is ≥ 4.76:1 in light and ≥ 4.94:1 in dark; `accent-ink` (`#0f5bd1` / `#4f9cf9`) is the variant used wherever the
 accent carries text, at 5.7:1 and 6.7:1. The bare `accent` is for rules, marks
 and hover states, which only need 3:1. Changing the palette means editing the
 `@theme` block at the top of `tokens.css` — plus the four assets that cannot
@@ -98,9 +106,12 @@ decision/trade-off pairs. `CaseStudyView.vue` renders any conforming object, so
 adding a sixth project is a data edit.
 
 **GSAP never enters the initial bundle.** `src/lib/gsap.ts` is the only module
-that imports it, behind a memoised dynamic `import()`. `useMotion.ts` checks
-`prefers-reduced-motion` *before* awaiting that import — a reduced-motion
-visitor never downloads the ~115 kB animation chunk at all. Every animation is
+that imports it, behind a memoised dynamic `import()` that waits for the first
+scroll, touch or key press. `useMotion.ts` checks `prefers-reduced-motion`
+*before* awaiting that import — a reduced-motion visitor never downloads the
+~115 kB animation chunk at all, and switching reduced motion on mid-session
+reverts running animations. The hero intro is plain CSS so it starts at first
+paint. Every animation is
 transform/opacity only and registers a `gsap.context()` teardown, so route
 changes don't leak ScrollTriggers.
 
@@ -113,12 +124,14 @@ can never tab into something invisible.
 fresh cache → network → stale cache → static fallback. The stale-cache step is
 the one that matters: a returning visitor who is rate-limited still sees real
 data. TTL is 6 hours; the unauthenticated API allows 60 requests/hour per IP.
-GitHub's REST API does not expose pinned repos, so "featured" is approximated by
-dropping forks/archived and ranking on stars then `pushed_at`.
+GitHub's REST API does not expose pinned repos, so "featured" is the explicit
+`profile.featuredRepos` allowlist (forks and archived repos are always dropped).
 
-**Code splitting.** The home view's below-the-fold sections are
-`defineAsyncComponent`; case-study and 404 routes are lazy; GSAP and the router
-are their own manual chunks.
+**Code splitting.** The home view is eager (it is the landing page); its
+below-the-fold sections are `defineAsyncComponent` and mount one per idle slot
+(all at once when a `#hash` link needs a target). Case-study and 404 routes are
+lazy; GSAP and the router are their own manual chunks. The two latin font files
+the hero uses are preloaded by a small plugin in `vite.config.ts`.
 
 ---
 
@@ -142,8 +155,10 @@ it reflows on a phone, tolerates long labels, and reads correctly aloud.
 ## SEO
 
 `index.html` carries complete default meta so a non-JS crawler gets a full set;
-`useSeo.ts` updates title/description/OG/canonical per route and swaps route
-JSON-LD (`Person` on home, `CreativeWork` per case study). OG image is generated
+`index.html` also carries a static `Person` JSON-LD block (GitHub + LinkedIn
+`sameAs`). `useSeo.ts` updates title/description/OG/Twitter/canonical/robots per
+route and swaps that JSON-LD (`Person` on home, `CreativeWork` per case study);
+404s are `noindex`. OG image is generated
 from the tokens by `npm run og`.
 
 ---

@@ -89,11 +89,12 @@ export const repoNotes: Record<string, string> = {
   // 'enterprise-learning-center': 'One line on what it is and why it exists.',
 }
 
-/** Compact career spine. Dates and framing straight from the CV. */
+/** Compact career spine. Titles and dates match the confirmed timeline
+    (Dec 2026); keep them identical to LinkedIn. */
 export const timeline = [
   {
     period: 'Mar 2025 — Present',
-    role: 'Software Engineer — Frontend Team Lead',
+    role: 'Frontend Team Lead',
     org: 'Nedamco Africa',
     note: 'Recalled from the Shega Media partnership to lead platform modernisation in-house.',
   },
@@ -113,7 +114,9 @@ export const timeline = [
     period: 'Jul 2022 — Aug 2023',
     role: 'Azure Cloud Specialist (Trainee)',
     org: 'Nedamco Africa',
-    note: 'Earned six Microsoft certifications; trained and onboarded 12 engineering recruits.',
+    // NEEDS-INPUT: the CV said "earned six"; five are confirmed active, so no
+    // count is stated here. Put a number back only if it matches LinkedIn.
+    note: 'Earned Microsoft Azure certifications on a full-time Azure engineering track; trained and onboarded 12 engineering recruits.',
   },
   {
     period: 'Apr 2022 — Jun 2022',
@@ -125,7 +128,7 @@ export const timeline = [
 
 export const education = [
   {
-    degree: 'MSc Software Engineering',
+    degree: 'MSc Software Engineering (MSSE)',
     school: 'HiLCoE School of Computer Science and Technology',
     period: 'In progress — expected Dec 2027',
   },
