@@ -25,8 +25,6 @@ export const heatherTaupe: CaseStudy = {
 
   ownership: {
     mine: 'I created and maintain it: the token architecture, the headless primitives, the theming model and how the team adopts it.',
-    // NEEDS-INPUT: who else contributes or consumes it (team size), if you
-    // want a "The team" line here.
   },
 
   decisions: [
@@ -52,8 +50,6 @@ export const heatherTaupe: CaseStudy = {
     'Changing the palette or type scale propagates everywhere, including UI the library never anticipated.',
     'It gave the team consistent, responsive building blocks for the V2 frontend.',
   ],
-
-  // NEEDS-INPUT: "What I'd do differently", one or two honest sentences.
 
   architecture: {
     caption:

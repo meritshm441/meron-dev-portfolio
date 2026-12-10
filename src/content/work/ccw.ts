@@ -26,8 +26,7 @@ export const ccw: CaseStudy = {
 
   ownership: {
     mine: 'I led the rebuild: composables, reusable components and a repository layer between components and the backend. I redesigned the UI myself in Figma and built the design system it uses. I added unit, integration and E2E tests and set up the pipeline that runs them on every pull request. On the new foundation I delivered the real-time reporting dashboard and the multi-agent AI chat. I integrated the team-owned authorisation layer and geospatial API on the frontend: the Azure MSAL auth flow and Mapbox GL rendering.',
-    // NEEDS-INPUT: team size, and what the team owned (backend, GIS/data
-    // pipeline, infra). Shown as a "The team" paragraph once filled in.
+    team: 'Backend services, the authorisation layer (Azure AD) and the geospatial API were team-owned.',
   },
 
   decisions: [
@@ -58,7 +57,8 @@ export const ccw: CaseStudy = {
     'The reporting dashboard and the multi-agent chat shipped on the new architecture. The chat streams responses, renders Markdown and maths, and keeps conversation history.',
   ],
 
-  // NEEDS-INPUT: "What I'd do differently", one or two honest sentences.
+  differently:
+    'I’d put the test suite and repository layer in place at the start of the rebuild rather than alongside it. Testing a half-migrated codebase meant rewriting some tests twice.',
 
   metric: { value: '0', label: 'Environment-related deployment errors after the guardrails' },
 

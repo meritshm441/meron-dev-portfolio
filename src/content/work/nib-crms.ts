@@ -11,9 +11,8 @@ export const nibCrms: CaseStudy = {
   title: 'NIB Change Request Management System',
   role: 'Backend contributor',
   roleShort: 'Group capstone',
-  // NEEDS-INPUT: confirm the dates (2024 – 2025 is from the earlier site).
-  timeframe: '2024 – 2025',
-  yearShort: '2024–25',
+  timeframe: '2026',
+  yearShort: '2026',
   org: 'Group capstone (CS625)',
   stack: ['Spring Boot', 'Java', 'Spring AOP', 'PostgreSQL', 'JWT / RBAC', 'RDF / JSON-LD', 'SPARQL'],
 
@@ -29,8 +28,6 @@ export const nibCrms: CaseStudy = {
   ownership: {
     mine: 'Four subsystems end to end: the AOP audit trail (with CSV and JSON export), the notification system, the transactional email pipeline, and an RDF/JSON-LD linked-data layer with its own ontology and a SPARQL endpoint. I also found and fixed a JWT/RBAC principal mismatch.',
     team: 'My teammates built the rest of the application.',
-    // NEEDS-INPUT: team size, if you want it stated; and the repo link if
-    // the teammate's repository is public.
   },
 
   decisions: [
@@ -57,7 +54,8 @@ export const nibCrms: CaseStudy = {
     'The same records answer graph-shaped questions through a SPARQL endpoint, with no second write path to keep in sync.',
   ],
 
-  // NEEDS-INPUT: "What I'd do differently", one or two honest sentences.
+  differently:
+    'I’d agree on API contracts and the RBAC model with the team before splitting work. Several of my fixes were to the JWT/RBAC integration between parts.',
 
   metric: { value: '4 subsystems', label: 'Audit, notifications, email and linked data' },
 

@@ -7,11 +7,8 @@ import type { CaseStudy } from '@/types'
 export const frameline: CaseStudy = {
   slug: 'frameline',
   title: 'Frameline',
-  // NEEDS-INPUT: confirm this was a solo project. If so, "Solo: design and
-  // build" is the stronger label. Also say whether to mention that the build
-  // brief in docs/BRIEF.md was written for an AI pair-programmer.
-  role: 'Design and build',
-  roleShort: 'Personal project',
+  role: 'Solo: design and build',
+  roleShort: 'Solo project',
   timeframe: 'Oct 2026',
   yearShort: '2026',
   org: 'Personal project',
@@ -27,7 +24,7 @@ export const frameline: CaseStudy = {
     'Most film sites are rows of posters ranked by popularity. I wanted discovery by mood, place, time and colour, with hard constraints: the TMDB token never reaches the browser, no paid services, no accounts or database, every drag interaction usable from a keyboard, and every view server-rendered without hydration mismatches.',
 
   ownership: {
-    mine: 'The concept, the product brief and its decision log, the design and the build: Nuxt server routes for TMDB, the five sections, the film dossier and the D3 visualisations.',
+    mine: 'Everything: the concept, the design and the build, including Nuxt server routes for TMDB, the five sections, the film dossier and the D3 visualisations. Initial product brief drafted with AI; design and build are mine.',
   },
 
   decisions: [
@@ -59,7 +56,8 @@ export const frameline: CaseStudy = {
     'No paid services, no database and no account.',
   ],
 
-  // NEEDS-INPUT: "What I'd do differently", one or two honest sentences.
+  differently:
+    'I’d define what makes it different from existing movie sites before building, rather than starting from a template and finding the angle along the way.',
 
   visual: {
     src: '/work/frameline-atlas-1440.webp',

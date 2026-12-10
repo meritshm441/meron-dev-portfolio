@@ -2,8 +2,8 @@
  * Case study model. Every study uses the same scannable template:
  *   summary → context → problem → my role (mine vs team) → decisions with
  *   trade-offs → outcome → what I'd do differently → expandable details.
- * Optional fields are hidden on the page when absent; a missing fact is a
- * `// NEEDS-INPUT:` comment in the content file, never placeholder text.
+ * Optional fields are hidden on the page when absent. Leave a fact out
+ * rather than writing placeholder text.
  * ------------------------------------------------------------------------- */
 
 /** Who built a part of the system. Drives the diagram's colour coding. */

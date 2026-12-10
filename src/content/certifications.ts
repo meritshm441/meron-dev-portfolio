@@ -43,8 +43,6 @@ export const certifications: Certification[] = [
     level: 'Associate',
     issuer: 'Microsoft Azure',
   },
-  // NEEDS-INPUT: add credentialUrl (Microsoft Learn) to any of the above to
-  // make that chip a verifiable link.
 ]
 
 /** One line under the list in About. */

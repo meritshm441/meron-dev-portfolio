@@ -31,9 +31,8 @@ files: on CCW, the authorisation layer and geospatial API were **team-owned**
 (Meron owned the frontend and integrated them); NIB-CRMS is a **group
 capstone**, and only her parts are listed.
 
-**Missing facts are `// NEEDS-INPUT:` comments**, never placeholder text: an
-optional field that is absent is simply hidden on the page. `grep -rn
-NEEDS-INPUT src` lists what is still open.
+**Leave out a fact you can’t confirm; never write placeholder text.** An
+optional field that is absent is simply hidden on the page.
 
 ### Case study template
 

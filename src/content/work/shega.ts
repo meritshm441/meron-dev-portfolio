@@ -27,7 +27,6 @@ export const shega: CaseStudy = {
   ownership: {
     mine: 'I built and maintained the frontends: SEO-critical rendering, real-time rates on the exchange-rate tool, a WCAG 2.2 component library and NextAuth authentication. I integrated all four backends behind one typed client layer and worked with the .NET team to fix data-flow issues.',
     team: 'The backends (Appwrite, Strapi, the Node.js services and the .NET APIs) were owned by other teams.',
-    // NEEDS-INPUT: size of the frontend team, if you want it stated.
   },
 
   decisions: [
@@ -55,7 +54,8 @@ export const shega: CaseStudy = {
     'Vitest coverage reduced regression risk during constant editorial updates.',
   ],
 
-  // NEEDS-INPUT: "What I'd do differently", one or two honest sentences.
+  differently:
+    'I’d set performance budgets in CI from day one instead of optimising load times after features shipped.',
 
   metric: { value: '50,000+', label: 'Monthly active users at sub-2-second loads' },
 
