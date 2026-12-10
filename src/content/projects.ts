@@ -1,7 +1,8 @@
 import type { CaseStudy } from '@/types'
 
 /* ---------------------------------------------------------------------------
- * Selected work. Every claim traces to the CV; nothing is embellished past it.
+ * Selected work. Every claim traces to the CV (or, for Frameline, to that
+ * repository's README and docs/BRIEF.md); nothing is embellished past it.
  * Format is fixed: Problem → Approach → Architecture → Outcome.
  * ------------------------------------------------------------------------- */
 
@@ -140,6 +141,128 @@ export const projects: CaseStudy[] = [
       live: null,
       repo: null,
       privateNote: 'Proprietary — private network (Nedamco Africa). Architecture discussed here, source not public.',
+    },
+  },
+
+  /* Sourced only from frameline/README.md and frameline/docs/BRIEF.md
+     (github.com/meritshm441/frameline). No usage metrics exist, so none are
+     claimed. */
+  {
+    slug: 'frameline',
+    title: 'Frameline',
+    context: 'Personal project · Nuxt 4 · live and open source',
+    year: 'Oct 2026',
+    positioning:
+      'A cinematic atlas for discovering films by mood, place, time, colour and connection — five interactive “wings” over the TMDB API instead of another wall of posters, with no paid services and no database.',
+    // NEEDS-INPUT: confirm how you want your role framed. The brief in
+    // docs/BRIEF.md is written as instructions to an AI pair-programmer; say
+    // whether to mention AI-assisted development here (it ties in with AES).
+    role: 'Concept, product brief, architecture decisions and delivery — the brief and its decision log in the repository are mine, and all seven phases shipped.',
+    problem:
+      'Movie discovery tools mostly look the same: horizontal rows of posters, an autoplay hero banner and a catalogue to scroll. Frameline set out to be the opposite — a place to wander film history by mood, place, time, colour and connection, closer to a film archive, a museum exhibit and a travel journal than to a streaming service. That brief came with hard constraints: every TMDB call had to stay on the server so the token is never exposed, no paid services, no accounts and no backend database, and every drag-driven interaction had to be usable from a keyboard and server-renderable without hydration mismatches.',
+    approach: [
+      'Replaced the catalogue with five wings, each answering a different question: Compass (“What kind of night is it?” on a 2D Light↔Heavy / Calm↔Intense mood dial, returning exactly three films), Atlas (an Equal Earth world map of national cinema with passport stamps), Time Machine (a 1920-to-today timeline that restyles the whole page by decade), Spectrum (films by the dominant colour of their poster on an OKLCH wheel) and Journal (an account-free watch log of ticket stubs). Every film also gets a Dossier page with official trailers, cast, a Double Feature pairing and a force-directed Constellation of connected films.',
+      'Routed every TMDB request through Nuxt server routes (server/api/*) cached with defineCachedEventHandler — one hour for discovery-style queries, a day for film details — so the token never reaches the client and repeat requests are served from cache.',
+      'Made the URL the state for each wing — Compass (?x&y&runtime&company&seed), Atlas (?country&from&to), Time Machine (?year) and Spectrum (?hue&vivid) — so a programme or view is shareable and renders on the server.',
+      'Used D3 for the maths only — map projection, zoom and the force simulation — and let Vue render the SVG, so Constellation nodes are real, keyboard-focusable links with a text index alongside.',
+      'Gave every drag interaction a keyboard route: hidden native range inputs on the mood dial, the Time Machine ruler (arrows ±1 year, Page Up/Down ±10, Home/End) and the Spectrum wheel, plus a country finder and preset buttons. prefers-reduced-motion is respected and the film grain and vignette can be switched off.',
+      'Kept it free of paid services and databases: the map is D3 with world-atlas TopoJSON instead of Mapbox, and the journal, passport and colour cache live in localStorage with every storage call wrapped in try/catch and every import validated.',
+    ],
+    architecture: {
+      summary:
+        'A Nuxt 4 app on Vercel. Pages for the five wings and the Dossier call typed Nuxt server routes, which are the only code that talks to TMDB and cache its responses. D3 computes projections, zoom and force layouts while Vue renders the SVG; poster colours are extracted client-side on a canvas; personal data (journal, passport, colour cache, watch region) stays in the browser’s localStorage.',
+      nodes: [
+        { id: 'pages', label: 'Nuxt 4 Pages', detail: 'Compass · Atlas · Time Machine · Spectrum · Journal · Dossier', tier: 'client' },
+        { id: 'd3', label: 'D3', detail: 'projection · zoom · force simulation', tier: 'client' },
+        { id: 'svg', label: 'Vue-rendered SVG', detail: 'focusable nodes · text index', tier: 'client' },
+        { id: 'swatch', label: 'Canvas Colour Reader', detail: 'OKLab hue bins, chroma-weighted', tier: 'client' },
+        { id: 'ui', label: 'Nuxt UI + Tailwind v4', detail: 'dark editorial theme · era tokens', tier: 'client' },
+        { id: 'url', label: 'URL State', detail: 'shareable · server-rendered', tier: 'edge' },
+        { id: 'routes', label: 'Nuxt Server Routes', detail: 'server/api/* · token stays here', tier: 'edge' },
+        { id: 'cache', label: 'defineCachedEventHandler', detail: '1 h discovery · 24 h details', tier: 'service' },
+        { id: 'local', label: 'localStorage', detail: 'journal · passport · swatches · region', tier: 'data' },
+        { id: 'topo', label: 'world-atlas TopoJSON', detail: 'Natural Earth 1:110m', tier: 'data' },
+        { id: 'tmdb', label: 'TMDB API', detail: 'films · people · discover', tier: 'external' },
+        { id: 'jw', label: 'JustWatch via TMDB', detail: 'official watch providers', tier: 'external' },
+        { id: 'yt', label: 'YouTube (nocookie)', detail: 'official trailers only', tier: 'external' },
+      ],
+      edges: [
+        { from: 'pages', to: 'url', label: 'reads / writes state' },
+        { from: 'pages', to: 'd3' },
+        { from: 'd3', to: 'svg', label: 'coordinates' },
+        { from: 'pages', to: 'swatch' },
+        { from: 'swatch', to: 'local', label: 'caches swatches' },
+        { from: 'pages', to: 'local', label: 'journal · passport' },
+        { from: 'd3', to: 'topo' },
+        { from: 'pages', to: 'routes', label: 'typed fetch' },
+        { from: 'routes', to: 'cache' },
+        { from: 'cache', to: 'tmdb', label: 'bearer token' },
+        { from: 'tmdb', to: 'jw', label: 'watch providers' },
+        { from: 'pages', to: 'yt', label: 'trailer modal' },
+      ],
+      decisions: [
+        {
+          decision: 'D3 and world-atlas TopoJSON for the Atlas instead of Mapbox GL.',
+          rationale:
+            'The original brief specified Mapbox. Dropping it removed the only paid service and the only public token, which kept the project free of paid services.',
+          tradeoff:
+            'Projection, zoom and map gestures had to be built rather than configured — including cooperative gestures (Ctrl/⌘ + wheel or pinch to zoom, two fingers to pan) so the page still scrolls.',
+        },
+        {
+          decision: 'D3 computes, Vue renders.',
+          rationale:
+            'Letting D3 own the DOM would have produced SVG shapes with no link semantics. With Vue rendering, every node in the Constellation is a real link that a keyboard and a screen reader can reach.',
+          tradeoff:
+            'Server and client must produce identical markup. Node’s and the browser’s Math.sin can differ in the last digit, so SVG coordinates are rounded to two decimals to avoid hydration mismatches.',
+        },
+        {
+          decision: 'A fixed country-name table instead of Intl.DisplayNames.',
+          rationale:
+            'Intl.DisplayNames output varies by ICU version, so server and browser could disagree on a country’s name and break hydration.',
+          tradeoff:
+            'A numeric-to-alpha-2 code table and fixed names to maintain in shared/utils/atlas.ts — which also made room for historical countries (USSR, Czechoslovakia, Yugoslavia) linked to their successor states.',
+        },
+        {
+          decision: 'Dominant colour from chroma-weighted OKLab hue bins, not an average.',
+          rationale:
+            'A plain average turns every poster brown, and the most common pixel is usually black. Binning colourful pixels by hue and taking the heaviest bin finds the colour a person would actually name.',
+          tradeoff:
+            'Extraction runs in the browser on every poster in a pool of about 190 films, so results are cached in localStorage and posters that cannot be read are left off the wheel rather than guessed.',
+        },
+        {
+          decision: 'Era-scaled vote floors in the Time Machine.',
+          rationale:
+            'Raw popularity surfaces near-empty records, and a 1920s classic has a hundredth of the votes of a 2010s one. Scaling the floor by era, and stepping it down a 1000→50 ladder until ten films qualify, keeps every year’s honour roll meaningful.',
+          tradeoff:
+            'The ranking is a judgement encoded in thresholds rather than a neutral sort, and it has to be revisited if TMDB’s vote distribution shifts.',
+        },
+      ],
+    },
+    outcome: [
+      'All seven phases of the build brief shipped and are live at frameline-eta.vercel.app: the five wings, the film Dossier and person pages.',
+      'The TMDB token never reaches the browser — every request goes through a cached Nuxt server route.',
+      'Every drag interaction has a keyboard equivalent, motion respects prefers-reduced-motion, and the grain and vignette can be turned off.',
+      'No paid services, no database and no account: the journal and passport live in the browser, with validated JSON export and import that merges rather than overwrites.',
+      'Views are shareable by URL and server-rendered, with hydration-safe SVG and country names.',
+      'Along the way, diagnosed an @nuxt/image 2.1 behaviour where a bare sizes="100vw" resolves to a 1px screen and serves 92px images; breakpoint-less sizes are written as xs:100vw instead.',
+    ],
+    headlineMetric: {
+      value: '5 wings',
+      label: 'Mood, place, time, colour and connection — no paid services, no database',
+    },
+    stack: [
+      'Nuxt 4',
+      'Vue 3',
+      'TypeScript',
+      'D3',
+      'Nuxt UI',
+      'Tailwind CSS v4',
+      '@nuxt/image',
+      'TMDB API',
+    ],
+    links: {
+      live: 'https://frameline-eta.vercel.app',
+      repo: 'https://github.com/meritshm441/frameline',
     },
   },
 

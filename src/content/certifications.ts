@@ -1,30 +1,27 @@
 import type { Certification } from '@/types'
 
 /* ---------------------------------------------------------------------------
- * NOTE — your CV is internally inconsistent here and I have not papered over it:
- *   · the summary line says "7 Microsoft Azure certifications"
- *   · the trainee bullet says "earning 6 Microsoft certifications"
- *   · the certifications list itself names only 5
- *   · your brief to me named a 6th (Data Engineer Associate) not on that list
+ * Active certifications — exactly the five confirmed as active (Dec 2026),
+ * in the same order and wording as LinkedIn should show them.
  *
- * Listed below are the 5 named on the CV plus the Data Engineer Associate you
- * mentioned = 6. `totalActiveCertifications` is set to 6 so the strip states
- * only what is backed by a name. Raise it to 7 and add the seventh once you
- * confirm which it is — the "+N further" chip handles the gap automatically.
+ * Azure Data Engineer Associate has lapsed (confirmed Dec 2026), so it is not
+ * listed. CVs that say "Microsoft Azure (6)" predate that and should be
+ * updated to 5. Raise `totalActiveCertifications` only alongside a named
+ * entry — the "+N further" chip covers any gap honestly.
  * ------------------------------------------------------------------------- */
 
-export const totalActiveCertifications = 6
+export const totalActiveCertifications = 5
 
 export const certifications: Certification[] = [
   {
-    name: 'Microsoft Certified: DevOps Engineer Expert',
-    short: 'DevOps Engineer',
+    name: 'Microsoft Certified: Azure Solutions Architect Expert',
+    short: 'Solutions Architect',
     level: 'Expert',
     issuer: 'Microsoft Azure',
   },
   {
-    name: 'Microsoft Certified: Azure Solutions Architect Expert',
-    short: 'Solutions Architect',
+    name: 'Microsoft Certified: DevOps Engineer Expert',
+    short: 'DevOps Engineer',
     level: 'Expert',
     issuer: 'Microsoft Azure',
   },
@@ -35,20 +32,14 @@ export const certifications: Certification[] = [
     issuer: 'Microsoft Azure',
   },
   {
-    name: 'Microsoft Certified: Azure Administrator Associate',
-    short: 'Administrator',
-    level: 'Associate',
-    issuer: 'Microsoft Azure',
-  },
-  {
     name: 'Microsoft Certified: Azure Developer Associate',
     short: 'Developer',
     level: 'Associate',
     issuer: 'Microsoft Azure',
   },
   {
-    name: 'Microsoft Certified: Azure Data Engineer Associate',
-    short: 'Data Engineer',
+    name: 'Microsoft Certified: Azure Administrator Associate',
+    short: 'Administrator',
     level: 'Associate',
     issuer: 'Microsoft Azure',
   },

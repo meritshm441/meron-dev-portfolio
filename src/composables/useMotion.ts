@@ -1,5 +1,5 @@
 import { onMounted, onBeforeUnmount, ref, type Ref } from 'vue'
-import { loadGsap, prefersReducedMotion } from '@/lib/gsap'
+import { loadGsap, onReducedMotion, prefersReducedMotion } from '@/lib/gsap'
 
 /* ---------------------------------------------------------------------------
  * Motion composables. Three rules hold across all of them:
@@ -8,6 +8,8 @@ import { loadGsap, prefersReducedMotion } from '@/lib/gsap'
  *  2. Reduced motion short-circuits before GSAP is even fetched.
  *  3. Every animation registers a teardown; ScrollTriggers that outlive their
  *     component are the standard way a GSAP page leaks on route change.
+ *  4. Switching reduced motion on mid-session reverts every running
+ *     animation and leaves its content visible (`onReducedMotion`).
  * ------------------------------------------------------------------------- */
 
 type Cleanup = () => void
@@ -49,6 +51,11 @@ export function useReveal(
     // Component may have unmounted while GSAP was in flight.
     if (!target.value) return
 
+    // Already on screen by the time GSAP arrived (it loads on first scroll):
+    // the content has been visible all along, so hiding it now to replay an
+    // entrance would only be a flash. Leave it as is.
+    if (el.getBoundingClientRect().top < window.innerHeight * 0.82) return
+
     const ctx = gsap.context(() => {
       gsap.set(items, { opacity: 0, y })
       gsap.to(items, {
@@ -65,7 +72,14 @@ export function useReveal(
       })
     }, el)
 
-    cleanup = () => ctx.revert()
+    const stopListening = onReducedMotion(() => {
+      ctx.revert()
+      forceVisible(el)
+    })
+    cleanup = () => {
+      stopListening()
+      ctx.revert()
+    }
   })
 
   onBeforeUnmount(() => cleanup?.())
@@ -112,43 +126,11 @@ export function useParallax(
       )
     }, el)
 
-    cleanup = () => ctx.revert()
-  })
-
-  onBeforeUnmount(() => cleanup?.())
-}
-
-/**
- * Hero intro. Runs once on mount rather than on scroll — the hero is already
- * in view, so a ScrollTrigger here would be dead weight.
- */
-export function useHeroIntro(target: Ref<HTMLElement | null>): void {
-  let cleanup: Cleanup | null = null
-
-  onMounted(async () => {
-    const el = target.value
-    if (!el) return
-
-    if (prefersReducedMotion()) {
-      forceVisible(el)
-      return
+    const stopListening = onReducedMotion(() => ctx.revert())
+    cleanup = () => {
+      stopListening()
+      ctx.revert()
     }
-
-    const { gsap } = await loadGsap()
-    if (!target.value) return
-
-    const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } })
-      tl.fromTo(
-        '[data-hero-line]',
-        { opacity: 0, y: 26 },
-        { opacity: 1, y: 0, duration: 0.9, stagger: 0.09 },
-      )
-        .fromTo('[data-hero-rule]', { scaleX: 0 }, { scaleX: 1, duration: 0.9 }, '-=0.55')
-        .fromTo('[data-hero-meta]', { opacity: 0 }, { opacity: 1, duration: 0.7 }, '-=0.5')
-    }, el)
-
-    cleanup = () => ctx.revert()
   })
 
   onBeforeUnmount(() => cleanup?.())

@@ -1,11 +1,20 @@
 <script setup lang="ts">
-import { onMounted, onBeforeUnmount, ref } from 'vue'
+import { computed, onMounted, onBeforeUnmount, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useTheme } from '@/composables/useTheme'
 import { profile } from '@/content/profile'
 
-const { toggle } = useTheme()
+const { theme, toggle } = useTheme()
 const condensed = ref(false)
+
+/* The toggle is a two-state button, so it reports the theme actually on
+   screen — 'system' resolves through the media query. */
+const systemDark = ref(false)
+const isDark = computed(
+  () => theme.value === 'dark' || (theme.value === 'system' && systemDark.value),
+)
+let darkQuery: MediaQueryList | null = null
+const onSchemeChange = (e: MediaQueryListEvent) => (systemDark.value = e.matches)
 
 // Passive listener + a boolean flip; no layout reads on scroll.
 function onScroll(): void {
@@ -13,10 +22,16 @@ function onScroll(): void {
 }
 
 onMounted(() => {
+  darkQuery = window.matchMedia('(prefers-color-scheme: dark)')
+  systemDark.value = darkQuery.matches
+  darkQuery.addEventListener('change', onSchemeChange)
   onScroll()
   window.addEventListener('scroll', onScroll, { passive: true })
 })
-onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
+onBeforeUnmount(() => {
+  window.removeEventListener('scroll', onScroll)
+  darkQuery?.removeEventListener('change', onSchemeChange)
+})
 
 /* RouterLink rather than a bare anchor: from a case-study route these need to
    navigate home and then scroll, which `scrollBehavior` handles — a plain
@@ -61,7 +76,8 @@ const nav = [
       <button
         type="button"
         class="grid size-9 shrink-0 place-items-center rounded-full border border-rule text-ink-muted transition-colors hover:border-rule-strong hover:text-ink"
-        aria-label="Toggle colour theme"
+        aria-label="Dark theme"
+        :aria-pressed="isDark"
         @click="toggle"
       >
         <svg viewBox="0 0 20 20" class="size-4" aria-hidden="true" fill="none">

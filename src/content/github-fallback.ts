@@ -8,16 +8,36 @@ import type { Repo } from '@/types'
 
 export const fallbackRepos: Repo[] = [
   {
-    "id": 1299000019,
-    "name": "enterprise-learning-center",
+    "id": 1329094512,
+    "name": "meron-dev-portfolio",
     "description": null,
     "language": "TypeScript",
     "stars": 0,
     "forks": 0,
-    "updatedAt": "2026-08-04T19:19:18Z",
-    "url": "https://github.com/meritshm441/enterprise-learning-center",
-    "homepage": "https://enterprise-learning-center.vercel.app",
+    "updatedAt": "2026-12-10T07:50:22Z",
+    "url": "https://github.com/meritshm441/meron-dev-portfolio",
+    "homepage": "https://meron-dev-portfolio.vercel.app",
     "topics": []
+  },
+  {
+    "id": 1405533886,
+    "name": "frameline",
+    "description": "A cinematic atlas for discovering films by mood, place, time, colour and connection. Nuxt 4, TypeScript, D3, TMDB API.",
+    "language": "Vue",
+    "stars": 0,
+    "forks": 0,
+    "updatedAt": "2026-12-10T07:45:36Z",
+    "url": "https://github.com/meritshm441/frameline",
+    "homepage": "https://frameline-eta.vercel.app",
+    "topics": [
+      "d3",
+      "movies",
+      "nuxt",
+      "tailwindcss",
+      "tmdb-api",
+      "typescript",
+      "vue"
+    ]
   },
   {
     "id": 1266348336,
@@ -29,18 +49,6 @@ export const fallbackRepos: Repo[] = [
     "updatedAt": "2026-07-04T12:12:45Z",
     "url": "https://github.com/meritshm441/SpringCRUD",
     "homepage": null,
-    "topics": []
-  },
-  {
-    "id": 966395616,
-    "name": "learning-platform",
-    "description": null,
-    "language": "TypeScript",
-    "stars": 0,
-    "forks": 0,
-    "updatedAt": "2026-06-11T13:14:08Z",
-    "url": "https://github.com/meritshm441/learning-platform",
-    "homepage": "https://learning-platform-seven-lac.vercel.app",
     "topics": []
   },
   {
@@ -236,18 +244,6 @@ export const fallbackRepos: Repo[] = [
     "topics": []
   },
   {
-    "id": 816443577,
-    "name": "fenote-loza-parent-attendance-management",
-    "description": null,
-    "language": null,
-    "stars": 0,
-    "forks": 0,
-    "updatedAt": "2024-06-17T19:05:34Z",
-    "url": "https://github.com/meritshm441/fenote-loza-parent-attendance-management",
-    "homepage": null,
-    "topics": []
-  },
-  {
     "id": 792416552,
     "name": "todolist-html",
     "description": null,
@@ -369,4 +365,4 @@ export const fallbackRepos: Repo[] = [
   }
 ]
 
-export const fallbackCapturedAt: string | null = '2026-08-09T16:24:59.231Z'
+export const fallbackCapturedAt: string | null = '2026-12-10T08:06:12.436Z'

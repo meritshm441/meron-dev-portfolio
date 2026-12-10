@@ -15,32 +15,72 @@ export const profile = {
   positioning:
     'I lead frontend at Nedamco Africa from Addis Ababa — and own the parts of the stack most frontend leads hand off: the authorization layer, the geospatial API, and the design system underneath it all.',
 
+  /** One-line stack summary for the hero — the first thing a recruiter scans. */
+  heroStack: ['Vue 3', 'TypeScript', 'React / Next.js', 'Django / DRF', 'Azure'],
+
+  /** Hero availability line. Keep in sync with what you tell recruiters. */
+  availability: {
+    roles: ['Senior Full-Stack', 'Senior Frontend', 'Frontend Team Lead'],
+    relocation: ['Canada', 'the UK', 'Germany', 'the Netherlands'],
+  },
+
+  /* Served from /public. The hero shows "Download CV" only when this file is
+     present at build time (see vite.config.ts → __CV_AVAILABLE__); otherwise it
+     falls back to a mailto asking for the CV, so the link can never 404.
+     The PDF is public to anyone (and to scrapers): keep the phone number out
+     of it, and keep its headline and certification count in step with the
+     site when you replace it. */
+  cvPath: '/Meron-Teshome-Tadesse-CV.pdf',
+
+  /** Home-page meta description (≤160 chars). Mirrored in index.html. */
+  seoDescription:
+    'Senior Full-Stack Engineer & Frontend Team Lead at Nedamco Africa — Vue 3, TypeScript, Next.js, Django/DRF and Azure. Open to remote roles or relocation.',
+
   location: 'Addis Ababa, Ethiopia',
   remoteContext: 'Nedamco Africa · Netherlands-HQ',
   email: 'meritshm9@gmail.com',
   githubUsername: 'meritshm441',
-  linkedinUrl: 'https://linkedin.com/in/meron-teshome-74bbb2215',
+  linkedinUrl: 'https://www.linkedin.com/in/meron-teshome-74bbb2215',
 
   /* GitHub's REST API does not expose pinned repos, and star count is not a
-     useful ranking signal on this account. So featuring is explicit: name the
-     repos you want first and everything else falls back to recency.
-     CURATE THIS — these are my picks from your 35 public repos. */
+     useful ranking signal on this account. So featuring is explicit, and it
+     is an ALLOWLIST: only repos named here render as cards, in this order —
+     nothing is padded in by recency, so coursework or code you did not write
+     can never surface by accident.
+
+     Every repo below is a non-fork with meritshm441 as the only contributor
+     (checked via the GitHub contributors API, Dec 2026), except
+     eoffice-platform, which also has fkremariamn21 (4 of 10 commits).
+
+     NEEDS-INPUT — these still look like template boilerplate on GitHub. Add a
+     description (and replace the create-next-app README) or drop them here:
+       · exchange-rate-mine  no description; README is create-next-app boilerplate
+       · shop-app            no description; README is create-next-app boilerplate
+       · ecommerce-project   no description, no README
+       · eoffice-platform    no description, no README
+       · training-app        no description, no README
+     Not featured (kept off on purpose): shop-app-api (create-next-app README),
+     code (no README), SpringCRUD (a luv2code course lab, per its README), and
+     the coursework repos (lab1, Socket-Programming-Assignment, …). */
   featuredRepos: [
-    'enterprise-learning-center',
-    'learning-platform',
-    '-multivendor-ecommerce-app',
+    'frameline',
     'eoffice-platform',
     'exchange-rate-mine',
     'ecommerce-project',
+    'shop-app',
+    'training-app',
   ] as string[],
 
-  // NEEDS-INPUT: your domain. Also update index.html and public/sitemap.xml.
-  siteUrl: 'https://meronteshome.dev',
+  /* Canonical origin, no trailing slash. Vercel URL until a custom domain
+     exists — when it does, change it here AND in index.html,
+     public/sitemap.xml and public/robots.txt (grep for the old origin). */
+  siteUrl: 'https://meron-dev-portfolio.vercel.app',
 } as const
 
 /* ---------------------------------------------------------------------------
- * Only 5 of your 30 public repos carry a description on GitHub, so the cards
- * would mostly render blank. Two ways to fix that, in order of preference:
+ * Of the featured repos, only frameline carries a description on GitHub, so
+ * the other cards render without a blurb. Two ways to fix that, in order of
+ * preference:
  *
  *   1. Add descriptions on GitHub — they show up here automatically and help
  *      you everywhere else too.
@@ -51,11 +91,12 @@ export const repoNotes: Record<string, string> = {
   // 'enterprise-learning-center': 'One line on what it is and why it exists.',
 }
 
-/** Compact career spine. Dates and framing straight from the CV. */
+/** Compact career spine. Titles and dates match the confirmed timeline
+    (Dec 2026); keep them identical to LinkedIn. */
 export const timeline = [
   {
     period: 'Mar 2025 — Present',
-    role: 'Software Engineer — Frontend Team Lead',
+    role: 'Frontend Team Lead',
     org: 'Nedamco Africa',
     note: 'Recalled from the Shega Media partnership to lead platform modernisation in-house.',
   },
@@ -75,7 +116,9 @@ export const timeline = [
     period: 'Jul 2022 — Aug 2023',
     role: 'Azure Cloud Specialist (Trainee)',
     org: 'Nedamco Africa',
-    note: 'Earned six Microsoft certifications; trained and onboarded 12 engineering recruits.',
+    // No count on purpose: six were earned on this track, but one (Data
+    // Engineer Associate) has lapsed and the site states 5 active.
+    note: 'Earned Microsoft Azure certifications on a full-time Azure engineering track; trained and onboarded 12 engineering recruits.',
   },
   {
     period: 'Apr 2022 — Jun 2022',
@@ -87,7 +130,7 @@ export const timeline = [
 
 export const education = [
   {
-    degree: 'MSc Software Engineering',
+    degree: 'MSc Software Engineering (MSSE)',
     school: 'HiLCoE School of Computer Science and Technology',
     period: 'In progress — expected Dec 2027',
   },
