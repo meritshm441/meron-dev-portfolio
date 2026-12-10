@@ -1,28 +1,33 @@
 <script setup lang="ts">
+/* Section opener in the field-notes style: a ruled hairline with survey
+   ticks, a mono section marker (§02 · Work), then the heading on the grid.
+   The ruler is decorative; the marker text is real and read out. */
 defineProps<{
-  eyebrow: string
+  /** Section number, rendered as §01, §02, ... */
+  index: number
+  /** Short mono label, e.g. "Selected work". */
+  label: string
   title: string
   lede?: string
-  /** Heading level — sections use h2; nothing should skip a level. */
-  as?: 'h2' | 'h3'
   /** Referenced by the section's `aria-labelledby`. */
-  id?: string
+  id: string
 }>()
 </script>
 
 <template>
-  <div class="mb-14 sm:mb-20">
-    <p data-reveal class="eyebrow mb-5 flex items-center gap-3">
-      <span aria-hidden="true" class="h-px w-8 bg-accent"></span>
-      {{ eyebrow }}
-    </p>
+  <div class="mb-12 sm:mb-16">
+    <div aria-hidden="true" class="ruler mb-5"></div>
 
-    <component :is="as ?? 'h2'" :id="id" data-reveal class="text-display-2 max-w-[18ch]">
-      {{ title }}
-    </component>
+    <div class="grid grid-cols-4 gap-x-gutter gap-y-4 md:grid-cols-12">
+      <p data-reveal class="label col-span-4 md:col-span-3 md:pt-2">
+        <span class="text-accent-ink">§{{ String(index).padStart(2, '0') }}</span>
+        <span aria-hidden="true"> · </span>{{ label }}
+      </p>
 
-    <p v-if="lede" data-reveal class="measure text-lead mt-6 text-ink-muted">
-      {{ lede }}
-    </p>
+      <div class="col-span-4 md:col-span-9">
+        <h2 :id="id" data-reveal class="text-h2 max-w-[22ch]">{{ title }}</h2>
+        <p v-if="lede" data-reveal class="measure text-lead mt-5 text-ink-muted">{{ lede }}</p>
+      </div>
+    </div>
   </div>
 </template>

@@ -42,7 +42,8 @@ const activity = computed(() =>
         <div class="md:col-span-7">
           <SectionHeading
             id="github-heading"
-            eyebrow="Open source"
+            :index="9"
+            label="Open source"
             title="What I'm actually pushing to."
             lede="Pulled live from the GitHub API, cached in the browser for six hours, and backed by a saved snapshot so the section stays honest when the rate limit bites."
           />

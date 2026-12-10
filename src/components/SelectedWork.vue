@@ -14,7 +14,8 @@ useReveal(root, { stagger: 0.09 })
     <div class="shell">
       <SectionHeading
         id="work-heading"
-        eyebrow="Selected work"
+        :index="1"
+        label="Selected work"
         title="Five systems, and the decisions behind them."
         lede="Each of these is written up as a case study rather than a screenshot: the problem as it actually arrived, the approach, the architecture, and what changed as a result."
       />

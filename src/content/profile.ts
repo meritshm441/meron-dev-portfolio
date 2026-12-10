@@ -36,6 +36,11 @@ export const profile = {
   seoDescription:
     'Senior Full-Stack Engineer & Frontend Team Lead at Nedamco Africa — Vue 3, TypeScript, Next.js, Django/DRF and Azure. Open to remote roles or relocation.',
 
+  /** Short mono tag beside the name in the header (desktop only). */
+  headerTag: 'Frontend Team Lead · Full-Stack',
+  /** Addis Ababa, as a survey mark. Used in the footer and hero metadata. */
+  coordinates: '09.03°N 38.74°E',
+
   location: 'Addis Ababa, Ethiopia',
   remoteContext: 'Nedamco Africa · Netherlands-HQ',
   email: 'meritshm9@gmail.com',

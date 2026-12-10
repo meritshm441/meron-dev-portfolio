@@ -203,6 +203,19 @@
 }
 
 @layer utilities {
+  /* Section divider: a hairline with survey ticks every 24px and a taller
+     mark every 120px, the fine coordinate grid of the field-notes motif.
+     Pure CSS gradients: no image request, no layout cost. */
+  .ruler {
+    height: 9px;
+    background:
+      linear-gradient(var(--rule-strong), var(--rule-strong)) bottom / 100% 1px no-repeat,
+      repeating-linear-gradient(to right, var(--rule-strong) 0 1px, transparent 1px 24px)
+        bottom / 100% 4px no-repeat,
+      repeating-linear-gradient(to right, var(--rule-strong) 0 1px, transparent 1px 120px)
+        bottom / 100% 9px no-repeat;
+  }
+
   .hyphenate {
     hyphens: auto;
   }

@@ -13,7 +13,8 @@ useReveal(root, { stagger: 0.07 })
     <div class="shell">
       <SectionHeading
         id="about-heading"
-        eyebrow="How I work"
+        :index="2"
+        label="About"
         title="Interface decisions are architecture decisions."
       />
 

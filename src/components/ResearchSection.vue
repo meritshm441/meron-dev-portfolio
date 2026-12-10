@@ -13,7 +13,8 @@ useReveal(root, { stagger: 0.07 })
     <div class="shell">
       <SectionHeading
         id="research-heading"
-        :eyebrow="research.eyebrow"
+        :index="9"
+        :label="research.eyebrow"
         :title="`${research.title} (${research.abbreviation})`"
         :lede="research.subtitle"
       />
