@@ -61,7 +61,7 @@ const labelFor = (id: string): string => props.nodes.find((n) => n.id === id)?.l
               <span v-if="node.owner === 'team'" class="label ml-1 !text-[0.625rem]">team</span>
               <span v-else-if="node.owner === 'me'" class="sr-only">(mine)</span>
             </span>
-            <span v-if="node.detail" class="mt-1 block text-[0.75rem] leading-snug text-ink-faint">
+            <span v-if="node.detail" class="mt-1 block text-[0.75rem] leading-snug text-ink-muted">
               {{ node.detail }}
             </span>
           </li>

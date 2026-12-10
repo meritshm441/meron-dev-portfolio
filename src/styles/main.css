@@ -62,8 +62,8 @@
     text-wrap: balance;
   }
 
-  p,
-  li {
+  /* Paragraphs only: text-wrap: pretty is a layout cost per element. */
+  p {
     text-wrap: pretty;
   }
 
@@ -110,16 +110,6 @@
     font-family: var(--font-mono);
     font-size: var(--text-label);
     line-height: var(--text-label--line-height);
-    letter-spacing: var(--text-label--letter-spacing);
-    text-transform: uppercase;
-    font-weight: 450;
-    color: var(--ink-faint);
-  }
-
-  /* Kept as an alias while older components still use it. */
-  .eyebrow {
-    font-family: var(--font-mono);
-    font-size: var(--text-label);
     letter-spacing: var(--text-label--letter-spacing);
     text-transform: uppercase;
     font-weight: 450;

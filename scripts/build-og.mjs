@@ -1,6 +1,6 @@
 // Generates public/og.png (1200×630) from the design tokens.
 // Run: npm run og   — re-run whenever the palette or your title changes.
-import { writeFile, mkdir } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
@@ -8,45 +8,60 @@ import sharp from 'sharp'
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const out = resolve(root, 'public/og.png')
 
-// Mirrors the semantic aliases in src/styles/tokens.css — sharp cannot read CSS
-// variables, so these are the one place the ramp is duplicated. Keep in sync.
-const PAPER = '#f7f8fa'
-const INK = '#0d1117'
-const MUTED = '#4d5866'
-const ACCENT = '#1f6feb'
-const RULE = '#c3cbd6'
+// Mirrors the light theme in src/styles/tokens.css. sharp cannot read CSS
+// variables, so these are the one place the palette is duplicated.
+const PAPER = '#f5f3ee'
+const INK = '#15171a'
+const MUTED = '#4a4f57'
+const ACCENT = '#b93f0e'
+const LINE = '#15171a'
+
+// Same contour rings as the hero (parsed, so the two stay in sync).
+const ringsSource = await readFile(resolve(root, 'src/components/contour-paths.ts'), 'utf8')
+const rings = [...ringsSource.matchAll(/'(M[^']+)'/g)].map((m) => m[1])
+
+// librsvg (inside sharp) cannot load web fonts, so the card uses a
+// grotesk system face; mono labels use a system monospace.
+const SANS = "'Space Grotesk', 'Segoe UI', Helvetica, Arial, sans-serif"
+const MONO = "'JetBrains Mono', Consolas, 'Courier New', monospace"
+
+const grid = Array.from({ length: 27 }, (_, i) => `<path d="M${600 + i * 24} 0v630"/>`).join('') +
+  Array.from({ length: 27 }, (_, i) => `<path d="M600 ${i * 24}h600"/>`).join('')
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <radialGradient id="fade" cx="0.5" cy="0.45" r="0.6">
+      <stop offset="0.35" stop-color="#fff" stop-opacity="1"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="m"><rect x="600" width="600" height="630" fill="url(#fade)"/></mask>
+  </defs>
   <rect width="1200" height="630" fill="${PAPER}"/>
 
-  <g stroke="${RULE}" stroke-width="1" fill="none" opacity="0.7">
-    ${Array.from({ length: 8 }, (_, i) => `<circle cx="1035" cy="120" r="${45 + i * 52}"/>`).join('')}
+  <g mask="url(#m)">
+    <g stroke="${LINE}" stroke-opacity="0.07" stroke-width="1">${grid}</g>
+    <g transform="translate(560 60) scale(0.95)" fill="none" stroke="${LINE}" stroke-opacity="0.2" stroke-width="1.3">
+      ${rings.map((d) => `<path d="${d}"/>`).join('')}
+      <g transform="translate(330 250)" stroke="${ACCENT}" stroke-opacity="1" stroke-width="2">
+        <path d="M-16 0h32M0 -16v32"/><circle r="5.5"/>
+      </g>
+    </g>
   </g>
-  <circle cx="1035" cy="120" r="5" fill="${ACCENT}"/>
 
-  <text x="90" y="132" font-family="Inter, Helvetica, Arial, sans-serif" font-size="20"
-        letter-spacing="3.2" fill="${MUTED}">ADDIS ABABA · NEDAMCO AFRICA</text>
+  <text x="80" y="112" font-family="${MONO}" font-size="19" letter-spacing="2.4" fill="${MUTED}">MERON TESHOME TADESSE · ADDIS ABABA</text>
 
-  <text x="86" y="286" font-family="Georgia, 'Times New Roman', serif" font-size="112"
-        fill="${INK}" letter-spacing="-3">Meron Teshome</text>
-
-  <line x1="90" y1="352" x2="1110" y2="352" stroke="${RULE}" stroke-width="1"/>
-
-  <text x="90" y="418" font-family="Georgia, 'Times New Roman', serif" font-size="40" fill="${INK}">
-    Senior Full-Stack Engineer &amp; Frontend Team Lead
+  <text font-family="${SANS}" font-size="64" font-weight="600" letter-spacing="-1.6" fill="${INK}">
+    <tspan x="78" y="220">Frontend team lead</tspan>
+    <tspan x="78" y="294">and full-stack engineer</tspan>
+    <tspan x="78" y="368">for data-heavy web</tspan>
+    <tspan x="78" y="442">platforms.</tspan>
   </text>
 
-  <text x="90" y="474" font-family="Inter, Helvetica, Arial, sans-serif" font-size="25" fill="${MUTED}">
-    Vue 3 · TypeScript · Next.js · Django/DRF · Azure
-  </text>
-
-  <circle cx="99" cy="533" r="7" fill="${ACCENT}"/>
-  <text x="118" y="542" font-family="Inter, Helvetica, Arial, sans-serif" font-size="25" fill="${INK}">
-    Open to remote roles or relocation
-  </text>
-
+  <rect x="80" y="514" width="10" height="10" fill="${ACCENT}"/>
+  <text x="104" y="525" font-family="${MONO}" font-size="19" letter-spacing="1.6" fill="${ACCENT}">OPEN TO REMOTE &amp; RELOCATION</text>
+  <text x="80" y="568" font-family="${SANS}" font-size="22" fill="${MUTED}">Vue 3 · TypeScript · Next.js · Azure · 5 Azure certifications</text>
 </svg>`
 
 await mkdir(dirname(out), { recursive: true })
-await writeFile(out, await sharp(Buffer.from(svg)).png().toBuffer())
+await writeFile(out, await sharp(Buffer.from(svg)).png({ compressionLevel: 9, palette: true }).toBuffer())
 console.log(`wrote ${out}`)

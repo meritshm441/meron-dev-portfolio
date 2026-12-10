@@ -1,9 +1,9 @@
 {
-  "name": "Meron Teshome — Senior Full-Stack Engineer & Frontend Team Lead",
+  "name": "Meron Teshome · Senior Full-Stack Engineer & Frontend Team Lead",
   "short_name": "Meron Teshome",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f7f8fa",
-  "theme_color": "#f7f8fa",
+  "background_color": "#f5f3ee",
+  "theme_color": "#f5f3ee",
   "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
 }

@@ -9,7 +9,7 @@ defineProps<{ coordinates: string }>()
 
 <template>
   <div aria-hidden="true" class="contour-field pointer-events-none select-none">
-    <svg viewBox="0 0 640 520" class="size-full" fill="none" preserveAspectRatio="xMidYMid slice">
+    <svg viewBox="0 0 640 520" class="relative size-full" fill="none" preserveAspectRatio="xMidYMid slice">
       <g stroke="var(--contour-line)" stroke-width="1" vector-effect="non-scaling-stroke">
         <path
           v-for="(d, i) in CONTOUR_PATHS"
@@ -45,11 +45,22 @@ defineProps<{ coordinates: string }>()
 
 <style scoped>
 .contour-field {
+  /* Absolutely sized by the hero, so it can be fully contained: the
+     draw-in repaints stay inside this box. */
+  contain: strict;
+
   /* Contours sit a step above the generic --contour token so the lines
      read on paper, while staying clearly decorative. */
   --contour-line: color-mix(in oklab, var(--ink) 16%, transparent);
 
-  /* Fine coordinate grid behind the rings, fading out toward the edges. */
+}
+
+/* Fine coordinate grid behind the rings, fading out toward the edges. On its
+   own layer so the animated rings above never repaint the masked grid. */
+.contour-field::before {
+  content: '';
+  position: absolute;
+  inset: 0;
   background-image:
     linear-gradient(var(--contour) 1px, transparent 1px),
     linear-gradient(90deg, var(--contour) 1px, transparent 1px);

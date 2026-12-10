@@ -44,13 +44,6 @@
   --text-h1--line-height: 1.02;
   --text-h1--letter-spacing: -0.03em;
 
-  /* TEMPORARY aliases for components not yet moved to the new scale.
-     Removed in the accessibility & performance pass. */
-  --text-micro: var(--text-label);
-  --text-display-3: var(--text-h3);
-  --text-display-2: var(--text-h2);
-  --text-display-1: var(--text-h1);
-
   /* -- space & layout (4px base; Tailwind's spacing scale covers the steps) */
   --spacing-section: clamp(4rem, 2.5rem + 6vw, 8rem);
   --spacing-gutter: clamp(1rem, 0.5rem + 2.2vw, 2.5rem);
