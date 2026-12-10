@@ -13,8 +13,8 @@ useSeo(() => ({
 
 <template>
   <section class="shell flex min-h-[60vh] flex-col justify-center py-section">
-    <p class="eyebrow mb-6">404</p>
-    <h1 class="text-display-2 max-w-[16ch]">That page isn't here.</h1>
+    <p class="label mb-6">404</p>
+    <h1 class="text-h2 max-w-[16ch]">That page isn't here.</h1>
     <p class="measure mt-6 text-ink-muted">
       The link may be out of date, or the work behind it is not public.
     </p>

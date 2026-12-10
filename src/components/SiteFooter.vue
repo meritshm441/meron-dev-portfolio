@@ -7,32 +7,43 @@ const year = new Date().getFullYear()
 <template>
   <footer class="border-t border-rule">
     <div
-      class="shell flex flex-col gap-6 py-10 text-small text-ink-faint sm:flex-row sm:items-center sm:justify-between"
+      class="shell flex flex-col gap-5 py-10 sm:flex-row sm:items-center sm:justify-between"
     >
-      <p>© {{ year }} {{ profile.name }} · {{ profile.location }}</p>
+      <p class="label">
+        © {{ year }} {{ profile.fullName }} · {{ profile.coordinates }}
+      </p>
 
-      <nav aria-label="Elsewhere" class="flex items-center gap-6">
-        <a :href="`mailto:${profile.email}`" class="link-rule transition-colors hover:text-ink">
-          Email
-        </a>
-        <a
-          v-if="profile.githubUsername"
-          :href="`https://github.com/${profile.githubUsername}`"
-          rel="noopener noreferrer"
-          target="_blank"
-          class="link-rule transition-colors hover:text-ink"
-        >
-          GitHub
-        </a>
-        <a
-          v-if="profile.linkedinUrl"
-          :href="profile.linkedinUrl"
-          rel="noopener noreferrer"
-          target="_blank"
-          class="link-rule transition-colors hover:text-ink"
-        >
-          LinkedIn
-        </a>
+      <nav aria-label="Elsewhere">
+        <ul class="text-small flex flex-wrap items-center gap-x-6 gap-y-2 text-ink-muted">
+          <li>
+            <a :href="`mailto:${profile.email}`" class="link-rule hover:text-ink">Email</a>
+          </li>
+          <li>
+            <a
+              :href="profile.linkedinUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="link-rule hover:text-ink"
+            >
+              LinkedIn<span class="sr-only"> (opens in a new tab)</span>
+            </a>
+          </li>
+          <li>
+            <a
+              :href="`https://github.com/${profile.githubUsername}`"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="link-rule hover:text-ink"
+            >
+              GitHub<span class="sr-only"> (opens in a new tab)</span>
+            </a>
+          </li>
+          <li>
+            <a :href="profile.cvPath" download class="link-rule hover:text-ink">
+              CV<span class="sr-only"> (PDF)</span>
+            </a>
+          </li>
+        </ul>
       </nav>
     </div>
   </footer>

@@ -6,17 +6,18 @@ import { projects } from '@/content/projects'
 import { useReveal } from '@/composables/useMotion'
 
 const root = ref<HTMLElement | null>(null)
-useReveal(root, { stagger: 0.09 })
+useReveal(root, { stagger: 0.08 })
 </script>
 
 <template>
-  <section id="work" ref="root" class="py-section" aria-labelledby="work-heading">
+  <section id="work" ref="root" class="pt-section" aria-labelledby="work-heading">
     <div class="shell">
       <SectionHeading
         id="work-heading"
-        eyebrow="Selected work"
-        title="Five systems, and the decisions behind them."
-        lede="Each of these is written up as a case study rather than a screenshot: the problem as it actually arrived, the approach, the architecture, and what changed as a result."
+        :index="1"
+        label="Selected work"
+        title="Case studies, written up as decisions."
+        lede="Each one covers the context, what I owned and what the team owned, the key decisions with their trade-offs, and what changed."
       />
 
       <div class="border-b border-rule">

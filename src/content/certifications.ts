@@ -43,10 +43,8 @@ export const certifications: Certification[] = [
     level: 'Associate',
     issuer: 'Microsoft Azure',
   },
-  // NEEDS-INPUT: add credentialUrl (Microsoft Learn) to any of the above to
-  // make that chip a verifiable link.
 ]
 
-/** Framing sentence — keeps the strip from reading as badge collecting. */
+/** One line under the list in About. */
 export const certificationsNote =
-  'Earned during a full-time Azure engineering track, and the reason the CCW authorization layer was mine to design: identity, security groups and CI/CD are where most "frontend" architecture actually gets decided.'
+  'Earned on a full-time Azure engineering track at Nedamco Africa, 2022–2023.'

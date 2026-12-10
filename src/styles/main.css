@@ -1,10 +1,32 @@
 @import 'tailwindcss';
 @import './tokens.css';
 
-/* Self-hosted variable fonts — no third-party request on the critical path,
-   which is worth ~2 round trips of LCP against a Google Fonts link. */
-@import '@fontsource-variable/fraunces/index.css';
-@import '@fontsource-variable/inter/index.css';
+/* Self-hosted variable fonts, normal (upright) axis only. Fontsource splits
+   each face into unicode-range subsets, so English text only ever downloads
+   the latin file of each. No third-party request on the critical path. */
+@import '@fontsource-variable/space-grotesk/wght.css';
+@import '@fontsource-variable/inter/wght.css';
+@import '@fontsource-variable/jetbrains-mono/wght.css';
+
+/* Metric-matched fallbacks: while the web fonts load, Arial is scaled to the
+   same average width and vertical metrics, so the swap does not move layout
+   (values from capsize's published metrics). */
+@font-face {
+  font-family: 'Space Grotesk Fallback';
+  src: local('Arial');
+  size-adjust: 109.69%;
+  ascent-override: 89.71%;
+  descent-override: 26.62%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial');
+  size-adjust: 107.12%;
+  ascent-override: 90.44%;
+  descent-override: 22.52%;
+  line-gap-override: 0%;
+}
 
 @layer base {
   *,
@@ -25,8 +47,8 @@
     color: var(--ink);
     font-family: var(--font-sans);
     font-size: var(--text-body);
-    line-height: 1.7;
-    font-synthesis-weight: none;
+    line-height: var(--text-body--line-height);
+    font-synthesis: none;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
   }
@@ -36,24 +58,28 @@
   h3,
   h4 {
     font-family: var(--font-display);
-    /* Fraunces axes: lower SOFT + higher WONK reads editorial, not decorative. */
-    font-variation-settings: 'SOFT' 0, 'WONK' 1;
-    font-weight: 400;
+    font-weight: 500;
     text-wrap: balance;
   }
 
+  /* Paragraphs only: text-wrap: pretty is a layout cost per element. */
   p {
     text-wrap: pretty;
+  }
+
+  a {
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
   }
 
   :focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 3px;
-    border-radius: 2px;
+    border-radius: var(--radius-xs);
   }
 
-  /* Never trap keyboard users behind a decorative reveal: if JS fails or
-     ScrollTrigger never fires, focusing an element inside forces it visible. */
+  /* Never trap keyboard users behind a decorative reveal: focusing an element
+     inside forces it visible even if the animation never ran. */
   [data-reveal]:focus-within {
     opacity: 1 !important;
     transform: none !important;
@@ -66,29 +92,46 @@
 }
 
 @layer components {
-  /* The only layout primitive. Editorial measure, generous gutters. */
+  /* Page container: 88rem max, fluid gutters. The 12-column grid lives on
+     the children (`grid-cols-4 md:grid-cols-12 gap-x-gutter`). */
   .shell {
     width: 100%;
-    max-width: 78rem;
+    max-width: var(--container-shell);
     margin-inline: auto;
     padding-inline: var(--spacing-gutter);
   }
 
   .measure {
-    max-width: 64ch;
+    max-width: var(--container-measure);
   }
 
-  .eyebrow {
-    font-family: var(--font-sans);
-    font-size: var(--text-micro);
-    letter-spacing: 0.14em;
+  /* Mono label: metadata, dates, stack tags, section markers. */
+  .label {
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    line-height: var(--text-label--line-height);
+    letter-spacing: var(--text-label--letter-spacing);
     text-transform: uppercase;
-    font-weight: 500;
+    font-weight: 450;
     color: var(--ink-faint);
   }
 
-  /* Underline that draws from the left on hover — used for every text link.
-     Cheap: one transform, no layout. */
+  /* Stack tag: the one place pills are allowed. */
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--rule-strong);
+    border-radius: 999px;
+    padding: 0.125rem 0.625rem;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.04em;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  /* Text link with an underline that draws from the left on hover.
+     One transform, no layout. */
   .link-rule {
     position: relative;
     display: inline-block;
@@ -106,43 +149,42 @@
     transition: transform 0.4s var(--ease-editorial);
   }
   .link-rule:hover::after,
-  .link-rule:focus-visible::after {
-    --rule-scale: 1;
-  }
+  .link-rule:focus-visible::after,
   .link-rule[data-static]::after {
     --rule-scale: 1;
   }
 
-  /* Call-to-action buttons. Only used where an action is the point (hero CV
-     and email); everywhere else text links carry navigation. 44px tall to
-     clear WCAG 2.5.8 target size comfortably. */
+  /* Buttons: 44px minimum target (WCAG 2.5.8), square-ish blueprint corners. */
   .btn {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 0.5rem;
     min-height: 2.75rem;
-    padding: 0.625rem 1.25rem;
-    border-radius: 999px;
+    padding: 0.625rem 1.125rem;
+    border-radius: var(--radius-xs);
     border: 1px solid transparent;
     font-size: var(--text-small);
     font-weight: 500;
     line-height: 1.2;
     text-decoration: none;
+    white-space: nowrap;
     transition:
-      background-color 0.3s var(--ease-editorial),
-      border-color 0.3s var(--ease-editorial),
-      color 0.3s var(--ease-editorial);
+      background-color var(--duration-ui) var(--ease-editorial),
+      border-color var(--duration-ui) var(--ease-editorial),
+      color var(--duration-ui) var(--ease-editorial);
   }
   .btn-primary {
     background: var(--accent-ink);
-    color: var(--paper);
+    color: var(--on-accent);
   }
   .btn-primary:hover {
-    background: var(--ink);
+    background: var(--accent-hover);
   }
   .btn-secondary {
     border-color: var(--rule-strong);
     color: var(--ink);
+    background: var(--paper-raised);
   }
   .btn-secondary:hover {
     border-color: var(--accent);
@@ -150,15 +192,45 @@
   }
 }
 
+@layer components {
+  /* <details> disclosure with a plus/minus marker. The summary is the
+     whole row, at least 44px tall. */
+  .disclosure > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 2.75rem;
+    cursor: pointer;
+    list-style: none;
+  }
+  .disclosure > summary::-webkit-details-marker {
+    display: none;
+  }
+  .disclosure > summary::after {
+    content: '+';
+    font-family: var(--font-mono);
+    font-size: 1.125rem;
+    line-height: 1;
+    color: var(--accent-ink);
+  }
+  .disclosure[open] > summary::after {
+    content: '−';
+  }
+}
+
 @layer utilities {
-  .grain::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    z-index: 60;
-    pointer-events: none;
-    opacity: var(--grain-opacity);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* Section divider: a hairline with survey ticks every 24px and a taller
+     mark every 120px, the fine coordinate grid of the field-notes motif.
+     Pure CSS gradients: no image request, no layout cost. */
+  .ruler {
+    height: 9px;
+    background:
+      linear-gradient(var(--rule-strong), var(--rule-strong)) bottom / 100% 1px no-repeat,
+      repeating-linear-gradient(to right, var(--rule-strong) 0 1px, transparent 1px 24px)
+        bottom / 100% 4px no-repeat,
+      repeating-linear-gradient(to right, var(--rule-strong) 0 1px, transparent 1px 120px)
+        bottom / 100% 9px no-repeat;
   }
 
   .hyphenate {
@@ -168,8 +240,6 @@
 
 /* ---------------------------------------------------------------------------
  * Reduced motion: the site must be complete and legible with zero animation.
- * Reveal elements are authored hidden, so this rule is what guarantees they
- * are visible when GSAP is never loaded.
  * ------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
   html {

@@ -1,21 +1,19 @@
-import { existsSync } from 'node:fs'
 import { fileURLToPath, URL } from 'node:url'
 import { defineConfig, type Plugin } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
 
-// The hero's "Download CV" link is only rendered when the PDF actually ships,
-// so a missing file degrades to an email request instead of a 404.
-const cvAvailable = existsSync(
-  fileURLToPath(new URL('./public/Meron-Teshome-Tadesse-CV.pdf', import.meta.url)),
-)
-
 /* Fonts are otherwise discovered only after main.css is parsed. Preloading
-   the two latin files the hero renders with starts them alongside the CSS.
+   the two latin files the hero renders with (Inter body, Space Grotesk
+   headings; the mono label face is small and can arrive later) starts them alongside the CSS.
    Only latin: the other subsets are unicode-range gated and never fetched
    for English text. */
 function preloadHeroFonts(): Plugin {
-  const wanted = [/\/inter-latin-wght-normal-[\w-]+\.woff2$/, /\/fraunces-latin-wght-normal-[\w-]+\.woff2$/]
+  const wanted = [
+    /\/inter-latin-wght-normal-[\w-]+\.woff2$/,
+    /\/space-grotesk-latin-wght-normal-[\w-]+\.woff2$/,
+    /\/jetbrains-mono-latin-wght-normal-[\w-]+\.woff2$/,
+  ]
   return {
     name: 'preload-hero-fonts',
     apply: 'build',
@@ -36,9 +34,6 @@ function preloadHeroFonts(): Plugin {
 }
 
 export default defineConfig({
-  define: {
-    __CV_AVAILABLE__: JSON.stringify(cvAvailable),
-  },
   plugins: [vue(), tailwindcss(), preloadHeroFonts()],
   resolve: {
     alias: {

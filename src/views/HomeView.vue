@@ -2,25 +2,22 @@
 import { defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import HeroSection from '@/components/HeroSection.vue'
+import ProofStrip from '@/components/ProofStrip.vue'
 import SelectedWork from '@/components/SelectedWork.vue'
 import { profile } from '@/content/profile'
 import { personJsonLd, useSeo } from '@/composables/useSeo'
 
 /* Below-the-fold sections are async so the initial chunk carries only the hero
    and the work list — the two things a visitor sees before they scroll. */
-const GithubSection = defineAsyncComponent(() => import('@/components/GithubSection.vue'))
-const ResearchSection = defineAsyncComponent(() => import('@/components/ResearchSection.vue'))
-const CertificationsStrip = defineAsyncComponent(
-  () => import('@/components/CertificationsStrip.vue'),
-)
 const AboutSection = defineAsyncComponent(() => import('@/components/AboutSection.vue'))
+const ExperienceSection = defineAsyncComponent(() => import('@/components/ExperienceSection.vue'))
 const ContactSection = defineAsyncComponent(() => import('@/components/ContactSection.vue'))
 
 /* Staged mount: below-the-fold sections render one per idle slot instead of
    all in the same task as the hero, which kept the main thread blocked
-   right after first paint. A hash link (#research, #contact…) needs its
+   right after first paint. A hash link (#about, #contact…) needs its
    target in the DOM, so any hash mounts everything at once. */
-const SECTIONS = 5
+const SECTIONS = 3
 const route = useRoute()
 const stage = ref(route.hash ? SECTIONS : 0)
 let idleHandle: number | null = null
@@ -51,7 +48,7 @@ watch(
 )
 
 useSeo(() => ({
-  title: `${profile.name} — ${profile.role}`,
+  title: `${profile.name} · ${profile.role}`,
   description: profile.seoDescription,
   path: '/',
   type: 'profile',
@@ -61,10 +58,9 @@ useSeo(() => ({
 
 <template>
   <HeroSection />
+  <ProofStrip />
   <SelectedWork />
-  <GithubSection v-if="stage >= 1" />
-  <ResearchSection v-if="stage >= 2" />
-  <CertificationsStrip v-if="stage >= 3" />
-  <AboutSection v-if="stage >= 4" />
-  <ContactSection v-if="stage >= 5" />
+  <AboutSection v-if="stage >= 1" />
+  <ExperienceSection v-if="stage >= 2" />
+  <ContactSection v-if="stage >= 3" />
 </template>

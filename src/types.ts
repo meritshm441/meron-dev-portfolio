@@ -1,11 +1,22 @@
-/** A single node in a project's architecture diagram. */
+/* ---------------------------------------------------------------------------
+ * Case study model. Every study uses the same scannable template:
+ *   summary → context → problem → my role (mine vs team) → decisions with
+ *   trade-offs → outcome → what I'd do differently → expandable details.
+ * Optional fields are hidden on the page when absent. Leave a fact out
+ * rather than writing placeholder text.
+ * ------------------------------------------------------------------------- */
+
+/** Who built a part of the system. Drives the diagram's colour coding. */
+export type Owner = 'me' | 'team'
+
 export interface ArchNode {
   id: string
   label: string
-  /** Short qualifier rendered under the label, e.g. "Vue 3 · Mapbox GL". */
+  /** Short qualifier rendered under the label. */
   detail?: string
-  /** Visual tier — drives placement in the layered diagram. */
-  tier: 'client' | 'edge' | 'service' | 'data' | 'external'
+  tier: 'client' | 'delivery' | 'edge' | 'service' | 'data' | 'external'
+  /** Omit for third-party services and platforms nobody on the team built. */
+  owner?: Owner
 }
 
 export interface ArchEdge {
@@ -14,44 +25,61 @@ export interface ArchEdge {
   label?: string
 }
 
-/** One "why it is built this way" note. The part that reads as senior. */
-export interface DesignDecision {
-  decision: string
-  rationale: string
+/** A key decision, shown as a "field note" callout. */
+export interface Decision {
+  title: string
+  body: string
   tradeoff: string
+}
+
+/** Collapsible extra detail below the main write-up. */
+export interface DetailBlock {
+  heading: string
+  body?: string
+  items?: string[]
 }
 
 export interface CaseStudy {
   slug: string
   title: string
-  /** Where it ran and in what capacity — sets the ownership frame immediately. */
-  context: string
-  year: string
-  /** One line, outcome-first. Used on the card and as the meta description. */
-  positioning: string
+  /** Role as written in the meta line, e.g. "Frontend Team Lead". */
   role: string
-  /** Problem → Approach → Architecture → Outcome. */
-  problem: string
-  approach: string[]
-  architecture: {
-    summary: string
-    nodes: ArchNode[]
-    edges: ArchEdge[]
-    decisions: DesignDecision[]
-  }
-  outcome: string[]
-  /** Surfaced on card hover — the one number or claim that lands. */
-  headlineMetric: { value: string; label: string }
+  /** Compact role for card coordinates, e.g. "Frontend lead". */
+  roleShort: string
+  /** e.g. "Mar 2025 – present". */
+  timeframe: string
+  /** Compact year for card coordinates, e.g. "2025–". */
+  yearShort: string
+  /** Employer, or the nature of the project ("Personal project"). */
+  org: string
   stack: string[]
-  /** `null` = deliberately unlinked (private / client work), not a missing URL. */
-  links: {
-    live: string | null
-    repo: string | null
-    /** Why there is no link, shown in place of one. */
-    privateNote?: string
+  /** One sentence: the "so what". Also the card text and meta description. */
+  summary: string
+  context: string
+  problem: string
+  ownership: {
+    /** What I owned. */
+    mine: string
+    /** What the team owned. Omitted when unconfirmed. */
+    team?: string
   }
-  /** Additional public properties, where one case study covers more than one. */
-  secondaryLinks?: { label: string; url: string }[]
+  decisions: Decision[]
+  outcome: string[]
+  /** One honest line. Omitted (section hidden) until supplied. */
+  differently?: string
+  /** Optional number for the card. Only figures already stated elsewhere. */
+  metric?: { value: string; label: string }
+  /** Key visual for the case-study hero. Falls back to the diagram. */
+  visual?: { src: string; srcset?: string; alt: string; width: number; height: number }
+  architecture?: { caption: string; nodes: ArchNode[]; edges: ArchEdge[] }
+  details: DetailBlock[]
+  links: {
+    live?: string
+    repo?: string
+    /** Shown when there is no public link, e.g. "Proprietary platform". */
+    note?: string
+    more?: { label: string; url: string }[]
+  }
 }
 
 export interface Certification {
@@ -62,19 +90,3 @@ export interface Certification {
   issuer: string
   credentialUrl?: string
 }
-
-/** Normalised shape we render — decoupled from GitHub's payload. */
-export interface Repo {
-  id: number
-  name: string
-  description: string | null
-  language: string | null
-  stars: number
-  forks: number
-  updatedAt: string
-  url: string
-  homepage: string | null
-  topics: string[]
-}
-
-export type RepoSource = 'network' | 'cache' | 'fallback'
