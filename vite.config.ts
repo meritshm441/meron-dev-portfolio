@@ -12,6 +12,7 @@ function preloadHeroFonts(): Plugin {
   const wanted = [
     /\/inter-latin-wght-normal-[\w-]+\.woff2$/,
     /\/space-grotesk-latin-wght-normal-[\w-]+\.woff2$/,
+    /\/jetbrains-mono-latin-wght-normal-[\w-]+\.woff2$/,
   ]
   return {
     name: 'preload-hero-fonts',
