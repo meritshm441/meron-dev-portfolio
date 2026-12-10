@@ -70,7 +70,7 @@ export interface CaseStudy {
   /** Optional number for the card. Only figures already stated elsewhere. */
   metric?: { value: string; label: string }
   /** Key visual for the case-study hero. Falls back to the diagram. */
-  visual?: { src: string; alt: string; width: number; height: number }
+  visual?: { src: string; srcset?: string; alt: string; width: number; height: number }
   architecture?: { caption: string; nodes: ArchNode[]; edges: ArchEdge[] }
   details: DetailBlock[]
   links: {

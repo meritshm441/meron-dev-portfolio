@@ -151,6 +151,8 @@ useSeo(() => {
       <figure v-if="project.visual" class="overflow-hidden rounded-xs border border-rule bg-paper-raised">
         <img
           :src="project.visual.src"
+          :srcset="project.visual.srcset"
+          sizes="(min-width: 88rem) 84rem, calc(100vw - 2 * var(--spacing-gutter))"
           :alt="project.visual.alt"
           :width="project.visual.width"
           :height="project.visual.height"
