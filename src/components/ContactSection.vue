@@ -1,66 +1,71 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { profile, contact } from '@/content/profile'
+import SectionHeading from '@/components/SectionHeading.vue'
+import { contact, profile } from '@/content/profile'
 import { useReveal } from '@/composables/useMotion'
 
 const root = ref<HTMLElement | null>(null)
-useReveal(root, { stagger: 0.09 })
+useReveal(root, { stagger: 0.07 })
 </script>
 
 <template>
-  <section
-    id="contact"
-    ref="root"
-    class="border-t border-rule py-section"
-    aria-labelledby="contact-heading"
-  >
+  <section id="contact" ref="root" class="bg-paper-raised py-section" aria-labelledby="contact-heading">
     <div class="shell">
-      <p data-reveal class="eyebrow mb-6 flex items-center gap-3">
-        <span aria-hidden="true" class="h-px w-8 bg-accent"></span>
-        Contact
-      </p>
+      <SectionHeading
+        id="contact-heading"
+        :index="4"
+        label="Contact"
+        :title="contact.headline"
+        :lede="contact.body"
+      />
 
-      <h2 id="contact-heading" data-reveal class="text-display-2 max-w-[16ch]">
-        {{ contact.headline }}
-      </h2>
+      <div class="grid grid-cols-4 gap-x-gutter gap-y-10 md:grid-cols-12">
+        <div class="col-span-4 md:col-span-9 md:col-start-4" data-reveal>
+          <a
+            :href="`mailto:${profile.email}`"
+            class="link-rule font-display text-h2 break-all text-accent-ink sm:break-normal"
+            data-static
+          >
+            {{ profile.email }}
+          </a>
+          <p class="text-small mt-4 text-ink-muted">{{ profile.availability.line }}</p>
+        </div>
 
-      <p data-reveal class="measure text-lead mt-6 text-ink-muted">
-        {{ contact.body }}
-      </p>
-
-      <div data-reveal class="mt-12">
-        <a
-          :href="`mailto:${profile.email}`"
-          class="link-rule font-display text-display-3 text-accent-ink"
-          data-static
-        >
-          {{ profile.email }}
-        </a>
-      </div>
-
-      <div
-        data-reveal
-        class="text-small mt-12 flex flex-wrap gap-x-10 gap-y-3 border-t border-rule pt-6 text-ink-faint"
-      >
-        <span>{{ profile.location }} · EAT (UTC+3)</span>
-        <a
-          v-if="profile.githubUsername"
-          :href="`https://github.com/${profile.githubUsername}`"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="link-rule hover:text-ink"
-        >
-          github.com/{{ profile.githubUsername }}
-        </a>
-        <a
-          v-if="profile.linkedinUrl"
-          :href="profile.linkedinUrl"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="link-rule hover:text-ink"
-        >
-          LinkedIn
-        </a>
+        <dl class="col-span-4 grid gap-6 border-t border-rule pt-8 sm:grid-cols-3 md:col-span-9 md:col-start-4">
+          <div data-reveal>
+            <dt class="label mb-2">Elsewhere</dt>
+            <dd class="text-small space-y-1.5">
+              <a :href="profile.linkedinUrl" target="_blank" rel="noopener noreferrer" class="link-rule block w-fit hover:text-accent-ink">
+                LinkedIn<span class="sr-only"> (opens in a new tab)</span> ↗
+              </a>
+              <a
+                :href="`https://github.com/${profile.githubUsername}`"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="link-rule block w-fit hover:text-accent-ink"
+              >
+                GitHub<span class="sr-only"> (opens in a new tab)</span> ↗
+              </a>
+              <a :href="profile.cvPath" download class="link-rule block w-fit hover:text-accent-ink">
+                Download CV<span class="sr-only"> (PDF)</span>
+              </a>
+            </dd>
+          </div>
+          <div data-reveal>
+            <dt class="label mb-2">Time zone</dt>
+            <dd class="text-small">
+              {{ profile.hours.zone }}<br />
+              <span class="text-ink-muted">Core hours {{ profile.hours.core }}</span>
+            </dd>
+          </div>
+          <div data-reveal>
+            <dt class="label mb-2">Overlap</dt>
+            <dd class="text-small space-y-2 text-ink-muted">
+              <p>{{ profile.hours.europe }}</p>
+              <p>{{ profile.hours.usEast }}</p>
+            </dd>
+          </div>
+        </dl>
       </div>
     </div>
   </section>

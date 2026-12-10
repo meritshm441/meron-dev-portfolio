@@ -2,13 +2,9 @@
 import { RouterLink } from 'vue-router'
 import ContourField from '@/components/ContourField.vue'
 import { profile } from '@/content/profile'
+import { keepCompounds } from '@/lib/text'
 
-/* Hyphenated compounds ("full-stack", "data-heavy") must not break at the
-   hyphen in a display-size headline: split them out as nowrap spans. */
-const headlineParts = profile.hero.headline
-  .split(/(\S+-\S+)/)
-  .filter(Boolean)
-  .map((text) => ({ text, keep: /\S-\S/.test(text) }))
+const headlineParts = keepCompounds(profile.hero.headline)
 </script>
 
 <template>

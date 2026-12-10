@@ -90,19 +90,3 @@ export interface Certification {
   issuer: string
   credentialUrl?: string
 }
-
-/** Normalised shape we render — decoupled from GitHub's payload. */
-export interface Repo {
-  id: number
-  name: string
-  description: string | null
-  language: string | null
-  stars: number
-  forks: number
-  updatedAt: string
-  url: string
-  homepage: string | null
-  topics: string[]
-}
-
-export type RepoSource = 'network' | 'cache' | 'fallback'

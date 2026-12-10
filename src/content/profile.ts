@@ -59,35 +59,6 @@ export const profile = {
   githubUsername: 'meritshm441',
   linkedinUrl: 'https://www.linkedin.com/in/meron-teshome-74bbb2215',
 
-  /* GitHub's REST API does not expose pinned repos, and star count is not a
-     useful ranking signal on this account. So featuring is explicit, and it
-     is an ALLOWLIST: only repos named here render as cards, in this order —
-     nothing is padded in by recency, so coursework or code you did not write
-     can never surface by accident.
-
-     Every repo below is a non-fork with meritshm441 as the only contributor
-     (checked via the GitHub contributors API, Dec 2026), except
-     eoffice-platform, which also has fkremariamn21 (4 of 10 commits).
-
-     NEEDS-INPUT — these still look like template boilerplate on GitHub. Add a
-     description (and replace the create-next-app README) or drop them here:
-       · exchange-rate-mine  no description; README is create-next-app boilerplate
-       · shop-app            no description; README is create-next-app boilerplate
-       · ecommerce-project   no description, no README
-       · eoffice-platform    no description, no README
-       · training-app        no description, no README
-     Not featured (kept off on purpose): shop-app-api (create-next-app README),
-     code (no README), SpringCRUD (a luv2code course lab, per its README), and
-     the coursework repos (lab1, Socket-Programming-Assignment, …). */
-  featuredRepos: [
-    'frameline',
-    'eoffice-platform',
-    'exchange-rate-mine',
-    'ecommerce-project',
-    'shop-app',
-    'training-app',
-  ] as string[],
-
   /* Canonical origin, no trailing slash. Vercel URL until a custom domain
      exists — when it does, change it here AND in index.html,
      public/sitemap.xml and public/robots.txt (grep for the old origin). */
@@ -104,117 +75,94 @@ export const proof = [
   { value: '2× Azure Expert', label: 'Solutions Architect · DevOps Engineer' },
 ] as const
 
-/* ---------------------------------------------------------------------------
- * Of the featured repos, only frameline carries a description on GitHub, so
- * the other cards render without a blurb. Two ways to fix that, in order of
- * preference:
- *
- *   1. Add descriptions on GitHub — they show up here automatically and help
- *      you everywhere else too.
- *   2. Write a one-liner here. Used ONLY when GitHub has none. I have left it
- *      empty rather than guess at what these projects are.
- * ------------------------------------------------------------------------- */
-export const repoNotes: Record<string, string> = {
-  // 'enterprise-learning-center': 'One line on what it is and why it exists.',
-}
-
-/** Compact career spine. Titles and dates match the confirmed timeline
-    (Dec 2026); keep them identical to LinkedIn. */
+/** Experience, newest first. One outcome-focused line each.
+    Titles and dates match the confirmed timeline (Dec 2026). */
 export const timeline = [
   {
-    period: 'Mar 2025 — Present',
+    period: 'Mar 2025 – present',
     role: 'Frontend Team Lead',
     org: 'Nedamco Africa',
-    note: 'Recalled from the Shega Media partnership to lead platform modernisation in-house.',
+    note: 'Leading the CCW frontend rebuild into modular, tested Vue 3. Environment-related deployment errors are down to zero.',
   },
   {
-    period: 'Nov 2023 — Mar 2025',
-    role: 'Software Engineer (outsourced to Shega Media & Technology)',
-    org: 'Nedamco Africa',
-    note: 'Next.js platforms serving 50,000+ monthly active users at sub-2s load times.',
+    period: 'Nov 2023 – Mar 2025',
+    role: 'Software Engineer',
+    org: 'Nedamco Africa, outsourced to Shega Media & Technology',
+    note: 'Next.js platforms for 50,000+ monthly users at sub-2-second loads. Real-time rates contributed to a 15% engagement lift.',
   },
   {
-    period: 'Sep 2023 — Nov 2023',
+    period: 'Sep 2023 – Nov 2023',
     role: 'Software Engineer',
     org: 'Nedamco Africa',
-    note: 'Full-time software engineering role at Nedamco ahead of the Shega Media partnership.',
+    note: 'Frontend work on internal projects and tooling, plus Azure knowledge transfer to internal teams.',
   },
   {
-    period: 'Jul 2022 — Aug 2023',
+    period: 'Jul 2022 – Aug 2023',
     role: 'Azure Cloud Specialist (Trainee)',
     org: 'Nedamco Africa',
     // No count on purpose: six were earned on this track, but one (Data
     // Engineer Associate) has lapsed and the site states 5 active.
-    note: 'Earned Microsoft Azure certifications on a full-time Azure engineering track; trained and onboarded 12 engineering recruits.',
+    note: 'Earned Azure certifications, including two at Expert level. Trained and onboarded 12 engineering recruits.',
   },
   {
-    period: 'Apr 2022 — Jun 2022',
+    period: 'Apr 2022 – Jun 2022',
     role: 'Software Engineer Intern',
     org: 'Dan Energy Research and Development',
-    note: 'Flutter application for real-time fuel monitoring across 10+ industrial sites.',
+    note: 'A Flutter app for real-time fuel monitoring across 10+ industrial sites, replacing manual reporting.',
   },
 ] as const
 
 export const education = [
   {
-    degree: 'MSc Software Engineering (MSSE)',
+    degree: 'MSc Software Engineering',
     school: 'HiLCoE School of Computer Science and Technology',
-    period: 'In progress — expected Dec 2027',
+    period: 'Expected Dec 2027',
+    /* Proposed, not yet approved: worded as a direction, not ongoing work. */
+    note: 'Proposed thesis direction: an Architectural Entropy Score that measures structural decay in a codebase and can gate a CI pipeline.',
   },
   {
     degree: 'BSc Computer Science',
     school: 'HiLCoE School of Computer Science and Technology',
-    period: 'Graduated Apr 2022',
+    period: '2022',
   },
 ] as const
 
+/** About: 120–180 words across the paragraphs. */
 export const about = {
   paragraphs: [
-    'I work at the seam where interface decisions become architecture decisions — and I have a habit of following that seam past the boundary I was hired to stop at. On the CCW digital twin I led the V2 migration off a monolithic legacy codebase into modular Vue 3, then went on to design the platform’s location-scoped authorization model and its geospatial API from scratch, because the frontend could not be made coherent while those two remained ambiguous.',
-    'Leading a team across a Netherlands–Ethiopia split has made me deliberate about how decisions get written down. A choice that lives only in someone’s head does not survive a timezone gap, so I default to explicit boundaries, typed contracts at every service edge, and tokens over ad-hoc styling. Most of my leverage goes into guardrails rather than review comments: Vitest, pre-commit hooks, class sorting and environment-driven config took environment-related deployment errors to zero and cut onboarding time for new engineers.',
-    'It is also the direction I want to take into my MSc. The thesis topic I am developing, Architectural Entropy Score, would measure the structural decay that accumulates when code enters a codebase faster than it is reasoned about — the same failure mode I watch for in review, expressed as something a pipeline can gate on rather than something a senior engineer has to happen to notice.',
+    'I’m a senior full-stack engineer and the frontend team lead at Nedamco Africa, a Netherlands-headquartered company, working from Addis Ababa. I started in Azure cloud engineering, moved to Next.js platforms for Shega Media, and now lead the rebuild of the CCW digital twin’s frontend.',
+    'I lead by writing decisions down, so they survive a time-zone gap, and by adding guardrails instead of repeating review comments. On CCW that means tests on every pull request, a typed layer between components and the API, and tokens instead of one-off styles. I also like teaching: as a trainee I onboarded 12 engineering recruits.',
+    'Next, I’m looking for a Senior Full-Stack or Frontend Team Lead role on a data-heavy product: remote, or with relocation to Canada, the UK, Germany or the Netherlands.',
   ],
 
-  principles: [
+  howIWork: [
     {
-      title: 'Default-deny, everywhere it matters',
-      body: 'The CCW permission layer denies by default and grants explicitly, including the Microsoft Graph fallback for group-overage tokens. An access model that fails open is not an access model — it is a delay before an incident.',
+      title: 'Write decisions down',
+      body: 'A decision that lives in one person’s head doesn’t survive a time-zone gap. It goes in a doc, a type or a token.',
+    },
+    {
+      title: 'Guardrails over review comments',
+      body: 'Hooks, tests and config checks catch problems every time. Reviewers catch what they notice that day.',
     },
     {
       title: 'Boundaries before abstractions',
-      body: 'I would rather ship two honest modules with a clear seam than one clever abstraction hiding where the coupling really is. Decomposing a 41KB store into single-responsibility modules was not tidying — it was making the coupling visible enough to argue about.',
+      body: 'Two plain modules with a clear seam beat one clever abstraction. Splitting CCW’s 41KB store made the coupling visible.',
     },
     {
-      title: 'Guardrails scale; review does not',
-      body: 'Reviews catch what a reviewer happens to be alert to that day. Pre-commit hooks, a test tier and env-driven config catch it every time. Most of my leadership effort goes into making the correct thing also the easiest thing to type.',
-    },
-    {
-      title: 'Own the layer that is blocking you',
-      body: 'Authorization and the geospatial API were backend work. They were also the reason the frontend could not be finished, so I designed both. Seniority is largely the willingness to take the ambiguous layer rather than file a ticket against it.',
+      title: 'Accessibility is a component contract',
+      body: 'WCAG belongs in the primitives, so every page gets it by default instead of at review time.',
     },
   ],
 
   stack: [
-    {
-      group: 'Frontend',
-      items: ['Vue 3', 'React', 'Next.js', 'TypeScript', 'Pinia', 'Redux', 'Tailwind CSS v4'],
-    },
-    {
-      group: 'Backend',
-      items: ['Django / DRF', 'Spring Boot', '.NET / C#', 'Node.js', 'PostgreSQL / PostGIS'],
-    },
-    {
-      group: 'Data & mapping',
-      items: ['Mapbox GL', 'COG / GeoJSON', 'ECharts', 'ApexCharts', 'GraphQL', 'WebSockets'],
-    },
-    {
-      group: 'Platform & quality',
-      items: ['Azure DevOps', 'Docker', 'CI/CD', 'Vitest', 'Playwright', 'Testcontainers', 'OWASP'],
-    },
+    { group: 'Frontend', items: ['Vue 3', 'React', 'Next.js', 'Nuxt', 'TypeScript'] },
+    { group: 'Backend', items: ['.NET / C#', 'Spring Boot', 'Django / DRF', 'Node.js', 'PostgreSQL / PostGIS'] },
+    { group: 'Maps & data', items: ['Mapbox GL', 'D3'] },
+    { group: 'Cloud & quality', items: ['Azure', 'Azure DevOps', 'Cypress', 'Playwright', 'Vitest'] },
   ],
 } as const
 
 export const contact = {
-  headline: 'Open to senior and lead engineering conversations',
-  body: 'Architecture reviews, design system work, authorization and geospatial systems, or a team that needs its frontend direction set. Direct email is best — I answer everything that is not a template.',
+  headline: 'Hiring a senior full-stack engineer or frontend lead? Let’s talk.',
+  body: 'Email is the fastest way to reach me. Tell me about the team and the problem you’re solving.',
 } as const

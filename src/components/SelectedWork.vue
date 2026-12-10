@@ -10,7 +10,7 @@ useReveal(root, { stagger: 0.08 })
 </script>
 
 <template>
-  <section id="work" ref="root" class="py-section" aria-labelledby="work-heading">
+  <section id="work" ref="root" class="pt-section" aria-labelledby="work-heading">
     <div class="shell">
       <SectionHeading
         id="work-heading"

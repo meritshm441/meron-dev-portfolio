@@ -99,9 +99,6 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="manifest" href="/site.webmanifest" />
 
-    <!-- api.github.com is hit on first scroll to the repos section; warming the
-         connection early removes DNS + TLS from that request's critical path. -->
-    <link rel="preconnect" href="https://api.github.com" crossorigin />
   </head>
   <body>
     <div id="app"></div>
