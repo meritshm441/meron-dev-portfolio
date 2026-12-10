@@ -15,7 +15,9 @@ import SiteFooter from '@/components/SiteFooter.vue'
 
     <SiteHeader />
 
-    <main id="main" tabindex="-1" class="outline-none">
+    <!-- min-h-dvh keeps the footer below the fold while the async home
+         sections stream in; without it the footer jumped (CLS ~0.18). -->
+    <main id="main" tabindex="-1" class="min-h-dvh outline-none">
       <RouterView v-slot="{ Component }">
         <component :is="Component" />
       </RouterView>

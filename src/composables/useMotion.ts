@@ -51,6 +51,11 @@ export function useReveal(
     // Component may have unmounted while GSAP was in flight.
     if (!target.value) return
 
+    // Already on screen by the time GSAP arrived (it loads on first scroll):
+    // the content has been visible all along, so hiding it now to replay an
+    // entrance would only be a flash. Leave it as is.
+    if (el.getBoundingClientRect().top < window.innerHeight * 0.82) return
+
     const ctx = gsap.context(() => {
       gsap.set(items, { opacity: 0, y })
       gsap.to(items, {

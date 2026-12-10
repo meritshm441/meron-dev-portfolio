@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs'
 import { fileURLToPath, URL } from 'node:url'
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
 
@@ -10,11 +10,36 @@ const cvAvailable = existsSync(
   fileURLToPath(new URL('./public/Meron-Teshome-Tadesse-CV.pdf', import.meta.url)),
 )
 
+/* Fonts are otherwise discovered only after main.css is parsed. Preloading
+   the two latin files the hero renders with starts them alongside the CSS.
+   Only latin: the other subsets are unicode-range gated and never fetched
+   for English text. */
+function preloadHeroFonts(): Plugin {
+  const wanted = [/\/inter-latin-wght-normal-[\w-]+\.woff2$/, /\/fraunces-latin-wght-normal-[\w-]+\.woff2$/]
+  return {
+    name: 'preload-hero-fonts',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(_html, ctx) {
+        const files = Object.keys(ctx.bundle ?? {}).map((f) => `/${f}`)
+        return files
+          .filter((f) => wanted.some((re) => re.test(f)))
+          .map((href) => ({
+            tag: 'link',
+            attrs: { rel: 'preload', href, as: 'font', type: 'font/woff2', crossorigin: '' },
+            injectTo: 'head' as const,
+          }))
+      },
+    },
+  }
+}
+
 export default defineConfig({
   define: {
     __CV_AVAILABLE__: JSON.stringify(cvAvailable),
   },
-  plugins: [vue(), tailwindcss()],
+  plugins: [vue(), tailwindcss(), preloadHeroFonts()],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
