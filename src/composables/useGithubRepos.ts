@@ -13,7 +13,8 @@ import { fallbackRepos } from '@/content/github-fallback'
  * before should still see their own last-known-good data.
  * ------------------------------------------------------------------------- */
 
-const CACHE_KEY = 'gh:repos:v1'
+// Bumped with the allowlist change so returning visitors re-fetch.
+const CACHE_KEY = 'gh:repos:v2'
 const TTL_MS = 6 * 60 * 60 * 1000 // 6 hours
 const REQUEST_TIMEOUT_MS = 8000
 
@@ -62,19 +63,22 @@ function normalise(raw: GithubRepoPayload): Repo {
  * Featured-repo selection.
  *
  * GitHub's REST API does not expose pinned repos, and ranking by stars is
- * meaningless on an account whose work is mostly private or unstarred — it
- * would just surface whatever happened to be public longest. So featuring is
- * explicit: `featured` names win, in the order given; everything else falls
- * back to most recent real code activity.
+ * meaningless on an account whose work is mostly private or unstarred. So
+ * featuring is explicit and strict: when `featured` is non-empty it is an
+ * allowlist — only those repos render, in the order given, and nothing is
+ * padded in by recency. An empty list falls back to most recent activity.
  */
 function selectFeatured(repos: Repo[], limit: number, featured: readonly string[]): Repo[] {
-  const rank = new Map(featured.map((name, i) => [name.toLowerCase(), i]))
+  if (featured.length > 0) {
+    const byName = new Map(repos.map((r) => [r.name.toLowerCase(), r]))
+    return featured
+      .map((name) => byName.get(name.toLowerCase()))
+      .filter((r): r is Repo => r !== undefined)
+      .slice(0, limit)
+  }
 
   return [...repos]
     .sort((a, b) => {
-      const ra = rank.get(a.name.toLowerCase()) ?? Number.POSITIVE_INFINITY
-      const rb = rank.get(b.name.toLowerCase()) ?? Number.POSITIVE_INFINITY
-      if (ra !== rb) return ra - rb
       if (b.stars !== a.stars) return b.stars - a.stars
       return Date.parse(b.updatedAt) - Date.parse(a.updatedAt)
     })

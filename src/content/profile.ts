@@ -37,16 +37,32 @@ export const profile = {
   linkedinUrl: 'https://linkedin.com/in/meron-teshome-74bbb2215',
 
   /* GitHub's REST API does not expose pinned repos, and star count is not a
-     useful ranking signal on this account. So featuring is explicit: name the
-     repos you want first and everything else falls back to recency.
-     CURATE THIS — these are my picks from your 35 public repos. */
+     useful ranking signal on this account. So featuring is explicit, and it
+     is an ALLOWLIST: only repos named here render as cards, in this order —
+     nothing is padded in by recency, so coursework or code you did not write
+     can never surface by accident.
+
+     Every repo below is a non-fork with meritshm441 as the only contributor
+     (checked via the GitHub contributors API, Dec 2026), except
+     eoffice-platform, which also has fkremariamn21 (4 of 10 commits).
+
+     NEEDS-INPUT — these still look like template boilerplate on GitHub. Add a
+     description (and replace the create-next-app README) or drop them here:
+       · exchange-rate-mine  no description; README is create-next-app boilerplate
+       · shop-app            no description; README is create-next-app boilerplate
+       · ecommerce-project   no description, no README
+       · eoffice-platform    no description, no README
+       · training-app        no description, no README
+     Not featured (kept off on purpose): shop-app-api (create-next-app README),
+     code (no README), SpringCRUD (a luv2code course lab, per its README), and
+     the coursework repos (lab1, Socket-Programming-Assignment, …). */
   featuredRepos: [
-    'enterprise-learning-center',
-    'learning-platform',
-    '-multivendor-ecommerce-app',
+    'frameline',
     'eoffice-platform',
     'exchange-rate-mine',
     'ecommerce-project',
+    'shop-app',
+    'training-app',
   ] as string[],
 
   // NEEDS-INPUT: your domain. Also update index.html and public/sitemap.xml.
@@ -54,8 +70,9 @@ export const profile = {
 } as const
 
 /* ---------------------------------------------------------------------------
- * Only 5 of your 30 public repos carry a description on GitHub, so the cards
- * would mostly render blank. Two ways to fix that, in order of preference:
+ * Of the featured repos, only frameline carries a description on GitHub, so
+ * the other cards render without a blurb. Two ways to fix that, in order of
+ * preference:
  *
  *   1. Add descriptions on GitHub — they show up here automatically and help
  *      you everywhere else too.
