@@ -27,12 +27,9 @@ export const profile = {
   /* Served from /public. The hero shows "Download CV" only when this file is
      present at build time (see vite.config.ts → __CV_AVAILABLE__); otherwise it
      falls back to a mailto asking for the CV, so the link can never 404.
-     NEEDS-INPUT: drop your current CV at public/Meron-Teshome-Tadesse-CV.pdf —
-     an export WITHOUT your phone number (this file is public to anyone and to
-     scrapers). Before publishing it, also update in the CV: the headline
-     ("Frontend Engineer | React · TypeScript · REST APIs") to match the site's
-     "Senior Full-Stack Engineer & Frontend Team Lead" positioning, and
-     "Microsoft Azure (6)" plus the trainee bullet to the 5 active certs. */
+     The PDF is public to anyone (and to scrapers): keep the phone number out
+     of it, and keep its headline and certification count in step with the
+     site when you replace it. */
   cvPath: '/Meron-Teshome-Tadesse-CV.pdf',
 
   /** Home-page meta description (≤160 chars). Mirrored in index.html. */

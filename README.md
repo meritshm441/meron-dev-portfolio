@@ -34,7 +34,6 @@ Every open item is marked `NEEDS-INPUT` in the code (`grep -rn NEEDS-INPUT src p
 
 | What | Where | Current behaviour |
 | --- | --- | --- |
-| CV PDF | `public/Meron-Teshome-Tadesse-CV.pdf` | Hero shows "Request my CV" (mailto) until the file exists; "Download CV" appears automatically on the next build. Use an export **without the phone number**, with the headline aligned to the site's title and the certification count at 5 |
 | Repo descriptions / boilerplate READMEs | GitHub, or `profile.ts` → `repoNotes` | Only `frameline` has a description; the list of boilerplate repos is in `profile.ts` above `featuredRepos` |
 | Frameline role framing | `projects.ts` → `frameline.role` | Neutral wording; decide whether to mention AI-assisted development |
 | NIB-CRMS repo link | `projects.ts` → `nib-crms.links.repo` | Not on `github.com/meritshm441`; shows "link available on request" |
